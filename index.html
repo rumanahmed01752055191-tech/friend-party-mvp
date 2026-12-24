@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Friend Party - 21 Seat Room</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; }
+    .card { background: #1e293b; border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+    .seats { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+    .seat { background: #334155; border: 1px solid #475569; border-radius: 8px; padding: 10px 4px; text-align: center; font-size: 12px; cursor: pointer; white-space: pre-line; }
+    .seat.taken { background: #0284c7; border-color: #38bdf8; }
+    input, button { width: 100%; box-sizing: border-box; padding: 10px; margin-top: 8px; border-radius: 8px; border: none; font-size: 14px; }
+    button { background: #22c55e; color: #052e16; font-weight: 700; cursor: pointer; }
+    .row { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .muted { color: #94a3b8; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="row">
+      <strong>Friend Party MVP (21 Seats)</strong>
+      <span id="authStatus" class="muted">Connecting...</span>
+    </div>
+    <p class="muted">Rate: 10,000 pts = $1.00 USD | Min Withdraw: 100,000 pts ($10)</p>
+    <div class="row">
+      <div>Coins: <strong id="coinsVal">0</strong></div>
+      <div>Host Points: <strong id="hostPointsVal">0</strong></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>21-Seat Voice Grid</h3>
+    <div id="seatsGrid" class="seats"></div>
+  </div>
+
+  <div class="card">
+    <h3>Manual Recharge Request</h3>
+    <input id="txRef" type="text" placeholder="Transaction / Ref ID" />
+    <input id="rechargePts" type="number" placeholder="Points (e.g. 10000)" min="1000" step="1000" />
+    <button id="submitRecharge">Submit Recharge Request</button>
+  </div>
+
+  <div class="card">
+    <h3>Withdraw Request (Min 100,000 pts)</h3>
+    <input id="walletAddr" type="text" placeholder="USDT / Payout Wallet" />
+    <input id="withdrawPts" type="number" placeholder="Points (min 100000)" min="100000" step="1000" />
+    <button id="submitWithdraw">Request Withdrawal</button>
+    <p id="msg" class="muted"></p>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore, doc, setDoc, getDoc, addDoc,
+      collection, onSnapshot, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDhd1tOCTKHV_Y-TBns8-whqCqBKh4Hi-Y",
+      authDomain: "friend-party-mvp.firebaseapp.com",
+      projectId: "friend-party-mvp",
+      storageBucket: "friend-party-mvp.firebasestorage.app",
+      messagingSenderId: "1028791141565",
+      appId: "1:1028791141565:web:53eda7141172b9bee023d4",
+      measurementId: "G-SRF3MKS7ZV"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const ROOM_ID = "main-room";
+    const MIN_WITHDRAW = 100000;
+    let currentUser = null;
+    let seatsState = Array(21).fill(null);
+
+    const msgEl = document.getElementById("msg");
+    const seatsGrid = document.getElementById("seatsGrid");
+
+    function setMsg(text) { msgEl.textContent = text; }
+
+    function renderSeats() {
+      seatsGrid.innerHTML = "";
+      for (let i = 0; i < 21; i++) {
+        const occupant = seatsState[i];
+        const btn = document.createElement("div");
+        btn.className = "seat" + (occupant ? " taken" : "");
+        btn.textContent = occupant ? `S${i + 1}\nBusy` : `S${i + 1}\nFree`;
+        btn.onclick = () => toggleSeat(i);
+        seatsGrid.appendChild(btn);
+      }
+    }
+
+    async function toggleSeat(index) {
+      if (!currentUser) return;
+      const roomRef = doc(db, "rooms", ROOM_ID);
+      const snap = await getDoc(roomRef);
+      const seats = snap.exists() && Array.isArray(snap.data().seats)
+        ? [...snap.data().seats]
+        : Array(21).fill(null);
+
+      if (!seats[index]) {
+        seats[index] = currentUser.uid;
+      } else if (seats[index] === currentUser.uid) {
+        seats[index] = null;
+      } else {
+        setMsg(`Seat ${index + 1} is already taken.`);
+        return;
+      }
+      await setDoc(roomRef, { seats, updatedAt: serverTimestamp() }, { merge: true });
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        await signInAnonymously(auth);
+        return;
+      }
+      currentUser = user;
+      document.getElementById("authStatus").textContent = `Anon: ${user.uid.slice(0, 6)}`;
+
+      const userRef = doc(db, "users", user.uid);
+      const userSnap = await getDoc(userRef);
+      if (!userSnap.exists()) {
+        await setDoc(userRef, { coins: 0, hostPoints: 0, createdAt: serverTimestamp() });
+      }
+
+      onSnapshot(userRef, (snap) => {
+        if (!snap.exists()) return;
+        document.getElementById("coinsVal").textContent = snap.data().coins ?? 0;
+        document.getElementById("hostPointsVal").textContent = snap.data().hostPoints ?? 0;
+      });
+
+      onSnapshot(doc(db, "rooms", ROOM_ID), (snap) => {
+        seatsState = snap.exists() && Array.isArray(snap.data().seats)
+          ? snap.data().seats
+          : Array(21).fill(null);
+        renderSeats();
+      });
+    });
+
+    document.getElementById("submitRecharge").onclick = async () => {
+      if (!currentUser) return;
+      const txRef = document.getElementById("txRef").value.trim();
+      const points = Number(document.getElementById("rechargePts").value);
+      if (!txRef || points <= 0) return setMsg("Enter valid Ref ID and points.");
+      await addDoc(collection(db, "rechargeRequests"), {
+        uid: currentUser.uid, txRef, points, status: "pending", createdAt: serverTimestamp()
+      });
+      setMsg("Recharge request submitted.");
+    };
+
+    document.getElementById("submitWithdraw").onclick = async () => {
+      if (!currentUser) return;
+      const wallet = document.getElementById("walletAddr").value.trim();
+      const points = Number(document.getElementById("withdrawPts").value);
+      if (!wallet || points < MIN_WITHDRAW) {
+        return setMsg(`Minimum withdrawal is ${MIN_WITHDRAW} points ($10).`);
+      }
+      await addDoc(collection(db, "withdrawRequests"), {
+        uid: currentUser.uid, wallet, points, status: "pending", createdAt: serverTimestamp()
+      });
+      setMsg("Withdrawal request submitted.");
+    };
+
+    renderSeats();
+  </script>
+</body>
+</html>
