@@ -59,11 +59,39 @@
       font-size: 13px; margin-top: 8px; background: #fff; color: #111827;
     }
 
+    /* Avatars */
+    .avatar-img {
+      width: 44px; height: 44px; border-radius: 50%;
+      object-fit: cover; border: 2px solid #7c3aed; background: #1e293b;
+    }
+    .gift-user-avatar {
+      width: 30px; height: 30px; border-radius: 50%;
+      object-fit: cover; border: 1.5px solid #a78bfa;
+    }
+
     /* Party Stage */
     .party-stage {
       background: radial-gradient(circle at top, #1d4ed8 0%, #0f172a 65%, #020617 100%);
       color: #fff; border-radius: 18px; padding: 14px; margin-bottom: 12px;
       border: 1px solid rgba(255,255,255,0.14);
+    }
+    .viewer-pill {
+      background: rgba(15, 23, 42, 0.72); color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 999px;
+      padding: 4px 10px; font-size: 11px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .viewer-list-box {
+      margin-top: 8px; background: rgba(2, 6, 23, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 12px;
+      padding: 8px; display: none; flex-direction: column; gap: 6px;
+      max-height: 150px; overflow-y: auto;
+    }
+    .viewer-list-box.open { display: flex; }
+    .viewer-chip {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; color: #e2e8f0; background: rgba(255, 255, 255, 0.06);
+      padding: 5px 8px; border-radius: 8px;
     }
     .host-wrap { display: flex; flex-direction: column; align-items: center; margin: 10px 0 14px; }
     .seats-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
@@ -72,7 +100,9 @@
       width: 52px; height: 52px; border-radius: 50%;
       background: rgba(255,255,255,0.12); border: 2px solid rgba(255,255,255,0.3);
       display: flex; align-items: center; justify-content: center; font-size: 20px; cursor: pointer;
+      overflow: hidden; padding: 0; color: #fff;
     }
+    .seat-btn img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
     .seat-btn.host { width: 68px; height: 68px; font-size: 26px; border-color: #fbbf24; }
     .seat-btn.occupied { background: rgba(124,58,237,0.45); border-color: #c4b5fd; }
     .seat-btn.mine { border-color: #4ade80; box-shadow: 0 0 0 2px rgba(74,222,128,0.35); }
@@ -170,7 +200,7 @@
       border-radius: 50%; pointer-events: none;
     }
 
-    /* Gift Bottom Sheet */
+    /* Gift Bottom Sheet (raised & compact) */
     .gift-sheet-backdrop {
       position: fixed; inset: 0; background: rgba(2, 6, 23, 0.55);
       z-index: 60; display: none; align-items: flex-end; justify-content: center;
@@ -178,7 +208,7 @@
     .gift-sheet-backdrop.open { display: flex; }
     .gift-sheet {
       width: 100%; max-width: 680px; background: #14161f; color: #f8fafc;
-      border-radius: 22px 22px 0 0; padding: 12px 14px 20px; max-height: 74vh; overflow-y: auto;
+      border-radius: 22px 22px 0 0; padding: 12px 12px 44px; max-height: 86vh; overflow-y: auto;
       border-top: 1px solid rgba(255,255,255,0.12);
     }
     .gift-top-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -188,7 +218,7 @@
     }
     .gift-target-pill.active { background: #7c3aed; border-color: #a78bfa; }
     .gift-tabs {
-      display: flex; gap: 16px; margin-top: 12px; border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex; gap: 16px; margin-top: 10px; border-bottom: 1px solid rgba(255,255,255,0.08);
       padding-bottom: 8px; overflow-x: auto;
     }
     .gift-tab {
@@ -201,24 +231,24 @@
       height: 3px; border-radius: 999px; background: #fff;
     }
     .gift-promo {
-      margin: 10px 0; background: #222633; border-radius: 12px; padding: 9px 12px;
+      margin: 8px 0; background: #222633; border-radius: 12px; padding: 8px 12px;
       font-size: 12px; color: #e5e7eb; display: flex; align-items: center; gap: 8px;
     }
     .gift-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
     .gift-tile {
       position: relative; background: #1c1f2b; border: 1.5px solid transparent;
-      border-radius: 14px; padding: 10px 6px 0; text-align: center; cursor: pointer; overflow: hidden;
+      border-radius: 14px; padding: 8px 5px 0; text-align: center; cursor: pointer; overflow: hidden;
     }
     .gift-tile.selected { border-color: #8b5cf6; background: #242138; }
-    .gift-tile .ico { font-size: 28px; display: block; margin: 4px 0; }
+    .gift-tile .ico { font-size: 24px; display: block; margin: 2px 0; }
     .gift-tile .name { font-size: 11px; color: #e5e7eb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .gift-tile .cost { font-size: 11px; color: #fbbf24; margin: 4px 0 8px; font-weight: 700; }
+    .gift-tile .cost { font-size: 11px; color: #fbbf24; margin: 2px 0 6px; font-weight: 700; }
     .mult-badge {
       position: absolute; top: 0; right: 0; background: #ec4899; color: #fff;
       font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 0 12px 0 10px; cursor: pointer;
     }
     .gift-send-btn {
-      width: 100%; border: none; padding: 8px 0; font-size: 13px; font-weight: 800;
+      width: 100%; border: none; padding: 7px 0; font-size: 12px; font-weight: 800;
       color: #fff; background: linear-gradient(90deg, #6366f1, #a855f7); cursor: pointer;
     }
     .mult-menu {
@@ -269,7 +299,10 @@
 
       <div class="party-stage">
         <div class="row">
-          <span class="badge" id="occupiedBadge">0 / 21 Seats</span>
+          <div class="row" style="gap:6px;">
+            <span class="badge" id="occupiedBadge">0 / 21 Seats</span>
+            <button type="button" class="viewer-pill" id="liveViewerBtn">👁️ <span id="liveViewerCount">0</span> Viewers</button>
+          </div>
           <div class="row" style="gap:6px;">
             <button type="button" class="btn btn-soft" id="leaveSeatBtn">Leave Seat</button>
             <button type="button" class="btn btn-danger" id="clearSeatsBtn">Clear All</button>
@@ -285,6 +318,10 @@
 
         <div class="mini-feed" id="miniChatFeed">
           <span class="muted" style="color:#cbd5e1;">Live room feed...</span>
+        </div>
+
+        <div id="liveViewerListBox" class="viewer-list-box">
+          <span class="muted" style="color:#cbd5e1;">No active viewers.</span>
         </div>
       </div>
 
@@ -356,11 +393,17 @@
     <section id="meView" class="view">
       <div class="card">
         <div class="row">
-          <div>
-            <strong id="myPhoneLabel">Phone: -</strong>
-            <div class="muted" id="myUidLabel">UID: -</div>
+          <div class="row" style="gap:10px;">
+            <img id="myAvatarImg" class="avatar-img" src="" alt="My Avatar" style="display:none;" />
+            <div id="myAvatarFallback" class="seat-btn" style="width:44px;height:44px;font-size:18px;">🙂</div>
+            <div>
+              <strong id="myPhoneLabel">Phone: -</strong>
+              <div class="muted" id="myUidLabel">UID: -</div>
+            </div>
           </div>
           <div class="row" style="gap:6px;">
+            <label class="btn btn-soft" for="avatarFileInput" style="margin:0;">Photo</label>
+            <input id="avatarFileInput" type="file" accept="image/*" style="display:none;" />
             <span class="tag vip" id="meVipTag">VIP1</span>
             <button type="button" class="btn btn-soft" id="logoutBtn">Logout</button>
           </div>
@@ -505,6 +548,7 @@
           <button type="button" id="giftAllToggleBtn" class="gift-target-pill">All</button>
         </div>
         <div class="row" style="gap:8px;">
+          <img id="giftSheetAvatar" class="gift-user-avatar" src="" alt="Avatar" style="display:none;" />
           <span id="giftSheetCoins" style="font-weight:800;font-size:13px;">0 ▸</span>
           <button type="button" id="closeGiftSheetBtn" class="gift-target-pill">✕</button>
         </div>
@@ -538,7 +582,7 @@
       onAuthStateChanged, signOut
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
-      getFirestore, doc, getDoc, setDoc, addDoc, collection,
+      getFirestore, doc, getDoc, setDoc, addDoc, deleteDoc, collection,
       query, where, orderBy, limit, onSnapshot, runTransaction, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -559,6 +603,7 @@
     const WELCOME_VERIFY_COINS = 2000;
     const MIN_WITHDRAW_PTS = 100000;
     const TASK_COOLDOWN_MS = 24 * 60 * 60 * 1000;
+    const VIEWER_ACTIVE_WINDOW_MS = 70 * 1000;
     const SEAT_EMOJIS = ["🎙️", "🔥", "❤️", "😂", "🎶", "👑"];
 
     const GIFT_ITEMS = [
@@ -603,6 +648,8 @@
     let activeRoomId = "main-room";
     let seatsState = Array(21).fill(null);
     let seatMeta = {};
+    let seatProfiles = {};
+    let myPhotoUrl = "";
     let followingSet = new Set();
     let isFaceVerified = false;
     let withdrawPassHashSaved = "";
@@ -615,8 +662,9 @@
     let selectedGiftMult = 1;
     let giftToAllSeated = false;
 
-    let unsubUser = null, unsubRoomDoc = null, unsubRoomMsgs = null, unsubRoomsLobby = null;
+    let unsubUser = null, unsubRoomDoc = null, unsubRoomMsgs = null, unsubRoomViewers = null, unsubRoomsLobby = null;
     let unsubFollowing = null, unsubLedger = null, unsubWithdraws = null, unsubRecharges = null;
+    let viewerHeartbeatTimer = null, trackedViewerRoomId = null, trackedViewerUid = null;
 
     const statusMsg = document.getElementById("statusMsg");
     const setMsg = (t) => { statusMsg.textContent = t; };
@@ -639,19 +687,63 @@
       const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(text)));
       return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
     }
-
     function writeLedgerTx(tx, uid, entry) {
       const ref = doc(collection(db, "coinLedger"));
       tx.set(ref, {
-        uid,
-        type: entry.type,
-        wallet: entry.wallet || "coins",
-        delta: Number(entry.delta || 0),
-        balanceAfter: Number(entry.balanceAfter ?? 0),
-        vipExpDelta: Number(entry.vipExpDelta || 0),
-        note: entry.note || "",
-        createdAt: serverTimestamp()
+        uid, type: entry.type, wallet: entry.wallet || "coins",
+        delta: Number(entry.delta || 0), balanceAfter: Number(entry.balanceAfter ?? 0),
+        vipExpDelta: Number(entry.vipExpDelta || 0), note: entry.note || "", createdAt: serverTimestamp()
       });
+    }
+
+    // Avatar Upload
+    async function compressImageToDataUrl(file, maxSize = 240, quality = 0.72) {
+      const dataUrl = await new Promise((res, rej) => {
+        const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file);
+      });
+      const img = await new Promise((res, rej) => {
+        const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = dataUrl;
+      });
+      const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(img.width * scale));
+      c.height = Math.max(1, Math.round(img.height * scale));
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      return c.toDataURL("image/jpeg", quality);
+    }
+    function applyAvatarToElement(imgEl, fallbackEl, url) {
+      if (!imgEl) return;
+      if (url) {
+        imgEl.src = url; imgEl.style.display = "block";
+        if (fallbackEl) fallbackEl.style.display = "none";
+      } else {
+        imgEl.removeAttribute("src"); imgEl.style.display = "none";
+        if (fallbackEl) fallbackEl.style.display = "flex";
+      }
+    }
+    document.getElementById("avatarFileInput").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file || !currentUser) return;
+      if (!file.type.startsWith("image/")) return setMsg("শুধু ছবি ফাইল সিলেক্ট করুন।");
+      try {
+        setMsg("ছবি আপলোড হচ্ছে...");
+        const compressed = await compressImageToDataUrl(file, 240, 0.72);
+        await setDoc(doc(db, "users", currentUser.uid), { photoURL: compressed, photoUpdatedAt: serverTimestamp() }, { merge: true });
+        setMsg("প্রোফাইল ছবি সেভ হয়েছে।");
+      } catch (err) { setMsg(`Photo error: ${err.message}`); }
+      finally { e.target.value = ""; }
+    });
+    async function syncSeatProfiles(uids) {
+      const missing = Array.from(new Set(uids.filter(Boolean))).filter((u) => !(u in seatProfiles));
+      if (!missing.length) return false;
+      await Promise.all(missing.map(async (uid) => {
+        try {
+          const snap = await getDoc(doc(db, "users", uid));
+          const d = snap.exists() ? snap.data() : {};
+          seatProfiles[uid] = d.photoURL || d.faceSnapshot || "";
+        } catch { seatProfiles[uid] = ""; }
+      }));
+      return true;
     }
 
     // Auth Modal
@@ -677,8 +769,7 @@
 
       const email = `${phone13}@phone.friendparty.local`;
       const btn = document.getElementById("authSubmitBtn");
-      btn.disabled = true;
-      msg.textContent = "Processing...";
+      btn.disabled = true; msg.textContent = "Processing...";
       try {
         if (authMode === "register") {
           if (wPass.length < 4) throw new Error("আলাদা Withdraw Password অন্তত ৪ অক্ষরের দিন।");
@@ -694,11 +785,8 @@
           await signInWithEmailAndPassword(auth, email, pass);
         }
         document.getElementById("authGateModal").classList.remove("open");
-      } catch (e) {
-        msg.textContent = e.message;
-      } finally {
-        btn.disabled = false;
-      }
+      } catch (e) { msg.textContent = e.message; }
+      finally { btn.disabled = false; }
     };
     document.getElementById("logoutBtn").onclick = () => signOut(auth);
 
@@ -714,16 +802,10 @@
     const retakeFaceBtn = document.getElementById("retakeFaceBtn");
     const confirmFaceVerifyBtn = document.getElementById("confirmFaceVerifyBtn");
 
-    function stopFaceCamera() {
-      if (faceStream) { faceStream.getTracks().forEach((t) => t.stop()); faceStream = null; }
-    }
+    function stopFaceCamera() { if (faceStream) { faceStream.getTracks().forEach((t) => t.stop()); faceStream = null; } }
     function openFaceGate() {
-      capturedFaceDataUrl = null;
-      facePreviewImg.style.display = "none";
-      faceVideo.style.display = "block";
-      retakeFaceBtn.style.display = "none";
-      captureFaceBtn.disabled = true;
-      confirmFaceVerifyBtn.disabled = true;
+      capturedFaceDataUrl = null; facePreviewImg.style.display = "none"; faceVideo.style.display = "block";
+      retakeFaceBtn.style.display = "none"; captureFaceBtn.disabled = true; confirmFaceVerifyBtn.disabled = true;
       faceGateModal.classList.add("open");
     }
     function closeFaceGate() { stopFaceCamera(); faceGateModal.classList.remove("open"); }
@@ -732,12 +814,8 @@
       try {
         stopFaceCamera();
         faceStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
-        faceVideo.srcObject = faceStream;
-        facePreviewImg.style.display = "none";
-        faceVideo.style.display = "block";
-        retakeFaceBtn.style.display = "none";
-        captureFaceBtn.disabled = false;
-        confirmFaceVerifyBtn.disabled = true;
+        faceVideo.srcObject = faceStream; facePreviewImg.style.display = "none"; faceVideo.style.display = "block";
+        retakeFaceBtn.style.display = "none"; captureFaceBtn.disabled = false; confirmFaceVerifyBtn.disabled = true;
         faceStatusMsg.textContent = "ক্যামেরা চালু হয়েছে।";
       } catch (e) { faceStatusMsg.textContent = `Camera error: ${e.message}`; }
     };
@@ -746,13 +824,9 @@
       faceCanvas.width = 320; faceCanvas.height = 240;
       faceCanvas.getContext("2d").drawImage(faceVideo, 0, 0, 320, 240);
       capturedFaceDataUrl = faceCanvas.toDataURL("image/jpeg", 0.65);
-      facePreviewImg.src = capturedFaceDataUrl;
-      facePreviewImg.style.display = "block";
-      faceVideo.style.display = "none";
-      retakeFaceBtn.style.display = "inline-block";
-      confirmFaceVerifyBtn.disabled = false;
-      stopFaceCamera();
-      faceStatusMsg.textContent = "ছবি ক্যাপচার হয়েছে।";
+      facePreviewImg.src = capturedFaceDataUrl; facePreviewImg.style.display = "block"; faceVideo.style.display = "none";
+      retakeFaceBtn.style.display = "inline-block"; confirmFaceVerifyBtn.disabled = false;
+      stopFaceCamera(); faceStatusMsg.textContent = "ছবি ক্যাপচার হয়েছে।";
     };
     retakeFaceBtn.onclick = () => startFaceCamBtn.click();
     confirmFaceVerifyBtn.onclick = async () => {
@@ -777,13 +851,8 @@
             });
           }
         });
-        isFaceVerified = true;
-        closeFaceGate();
-        setMsg("Face verified! 2,000 coins credited.");
-      } catch (e) {
-        confirmFaceVerifyBtn.disabled = false;
-        faceStatusMsg.textContent = e.message;
-      }
+        isFaceVerified = true; closeFaceGate(); setMsg("Face verified! 2,000 coins credited.");
+      } catch (e) { confirmFaceVerifyBtn.disabled = false; faceStatusMsg.textContent = e.message; }
     };
 
     // VIP 1-50
@@ -804,6 +873,45 @@
       tag.className = "tag vip " + (cur.level >= 46 ? "tier-royal" : cur.level >= 31 ? "tier-diamond" : cur.level >= 16 ? "tier-crown" : cur.level >= 6 ? "tier-silver" : "");
     }
 
+    // Room Viewers Presence
+    async function removeViewerPresence(roomId, uid) {
+      if (!roomId || !uid) return;
+      try { await deleteDoc(doc(db, "rooms", roomId, "viewers", uid)); } catch {}
+    }
+    async function pingRoomViewer(roomId) {
+      if (!currentUser || !roomId) return;
+      try {
+        await setDoc(doc(db, "rooms", roomId, "viewers", currentUser.uid), {
+          uid: currentUser.uid, photoURL: myPhotoUrl || "", lastSeenMs: Date.now(), updatedAt: serverTimestamp()
+        }, { merge: true });
+      } catch {}
+    }
+    function subscribeRoomViewers(roomId) {
+      if (unsubRoomViewers) unsubRoomViewers();
+      if (viewerHeartbeatTimer) clearInterval(viewerHeartbeatTimer);
+      if (trackedViewerRoomId && trackedViewerUid && (trackedViewerRoomId !== roomId || trackedViewerUid !== currentUser?.uid)) {
+        removeViewerPresence(trackedViewerRoomId, trackedViewerUid);
+      }
+      trackedViewerRoomId = roomId; trackedViewerUid = currentUser?.uid || null;
+      if (currentUser) {
+        pingRoomViewer(roomId);
+        viewerHeartbeatTimer = setInterval(() => { if (document.visibilityState === "visible") pingRoomViewer(roomId); }, 25000);
+      }
+      unsubRoomViewers = onSnapshot(collection(db, "rooms", roomId, "viewers"), (snap) => {
+        const now = Date.now(), active = [];
+        snap.forEach((d) => {
+          const x = d.data() || {};
+          if (now - Number(x.lastSeenMs || 0) <= VIEWER_ACTIVE_WINDOW_MS) active.push({ uid: x.uid || d.id });
+        });
+        document.getElementById("liveViewerCount").textContent = String(active.length);
+        document.getElementById("liveViewerListBox").innerHTML = active.length
+          ? active.map((v) => `<div class="viewer-chip"><span>${esc(String(v.uid).slice(0, 10))}</span><span class="muted" style="color:#86efac;">Live</span></div>`).join("")
+          : `<span class="muted" style="color:#cbd5e1;">No active viewers.</span>`;
+      });
+    }
+    document.getElementById("liveViewerBtn").onclick = () => document.getElementById("liveViewerListBox").classList.toggle("open");
+    window.addEventListener("pagehide", () => { if (trackedViewerRoomId && trackedViewerUid) removeViewerPresence(trackedViewerRoomId, trackedViewerUid); });
+
     // Room Switching & Seats
     function normalizeRoomId(input) {
       const c = String(input || "").trim();
@@ -820,7 +928,6 @@
         }, { merge: true });
       }
     }
-
     function subscribeActiveRoom(roomId) {
       activeRoomId = normalizeRoomId(roomId);
       if (unsubRoomDoc) unsubRoomDoc();
@@ -831,13 +938,15 @@
       document.getElementById("activeRoomOwnerText").textContent =
         ownerUid ? (currentUser && ownerUid === currentUser.uid ? "Your Personal Room" : `Host UID: ${ownerUid}`) : "Public Lobby";
 
-      unsubRoomDoc = onSnapshot(doc(db, "rooms", activeRoomId), (s) => {
+      unsubRoomDoc = onSnapshot(doc(db, "rooms", activeRoomId), async (s) => {
         const d = s.exists() ? s.data() : {};
         seatsState = Array.isArray(d.seats) ? d.seats : Array(21).fill(null);
         seatMeta = d.seatMeta && typeof d.seatMeta === "object" ? d.seatMeta : {};
         document.getElementById("roomTitleDisplay").textContent = d.title || "Friend Party Room";
         document.getElementById("roomThemeBadge").textContent = d.theme || "Voice Party";
         renderSeats();
+        const updated = await syncSeatProfiles(seatsState);
+        if (updated) renderSeats();
       });
 
       unsubRoomMsgs = onSnapshot(
@@ -852,8 +961,8 @@
           ).join("");
         }
       );
+      subscribeRoomViewers(activeRoomId);
     }
-
     function subscribeRoomsLobby() {
       if (unsubRoomsLobby) unsubRoomsLobby();
       unsubRoomsLobby = onSnapshot(query(collection(db, "rooms"), limit(15)), (snap) => {
@@ -869,7 +978,6 @@
         wrap.querySelectorAll(".join-room-btn").forEach((b) => (b.onclick = () => { subscribeActiveRoom(b.dataset.room); openView("homeView"); }));
       });
     }
-
     document.getElementById("joinMainRoomBtn").onclick = () => subscribeActiveRoom("main-room");
     document.getElementById("joinMyRoomBtn").onclick = () => currentUser && subscribeActiveRoom(`room_${currentUser.uid}`);
     document.getElementById("joinTargetRoomBtn").onclick = () => subscribeActiveRoom(document.getElementById("targetRoomInput").value);
@@ -893,25 +1001,18 @@
         tx.set(ref, { seats, updatedAt: serverTimestamp() }, { merge: true });
       });
     }
-
     async function toggleSeatMute(seatIndex) {
-      if (!currentUser) return;
-      const isHost = seatsState[0] === currentUser.uid;
-      if (seatsState[seatIndex] !== currentUser.uid && !isHost) return setMsg("শুধু মালিক বা হোস্ট মিউট করতে পারবে।");
+      if (!currentUser || (seatsState[seatIndex] !== currentUser.uid && seatsState[0] !== currentUser.uid)) return;
       const k = String(seatIndex);
       await setDoc(doc(db, "rooms", activeRoomId), { seatMeta: { ...seatMeta, [k]: { ...(seatMeta[k] || {}), muted: !(seatMeta[k]?.muted) } } }, { merge: true });
     }
     async function setSeatEmoji(seatIndex, emoji) {
-      if (!currentUser) return;
-      const isHost = seatsState[0] === currentUser.uid;
-      if (seatsState[seatIndex] !== currentUser.uid && !isHost) return;
+      if (!currentUser || (seatsState[seatIndex] !== currentUser.uid && seatsState[0] !== currentUser.uid)) return;
       const k = String(seatIndex);
       await setDoc(doc(db, "rooms", activeRoomId), { seatMeta: { ...seatMeta, [k]: { ...(seatMeta[k] || {}), emoji } } }, { merge: true });
     }
     async function kickSeatUser(seatIndex) {
-      if (!currentUser) return;
-      const isHost = seatsState[0] === currentUser.uid;
-      if (seatsState[seatIndex] !== currentUser.uid && !isHost) return setMsg("শুধু মালিক বা হোস্ট কিক করতে পারবে।");
+      if (!currentUser || (seatsState[seatIndex] !== currentUser.uid && seatsState[0] !== currentUser.uid)) return;
       const ref = doc(db, "rooms", activeRoomId);
       const snap = await getDoc(ref);
       const seats = snap.exists() && Array.isArray(snap.data().seats) ? [...snap.data().seats] : Array(21).fill(null);
@@ -919,12 +1020,7 @@
       seats[seatIndex] = null; delete nextMeta[String(seatIndex)];
       await setDoc(ref, { seats, seatMeta: nextMeta, updatedAt: serverTimestamp() }, { merge: true });
     }
-
-    document.getElementById("leaveSeatBtn").onclick = async () => {
-      if (!currentUser) return;
-      const idx = seatsState.indexOf(currentUser.uid);
-      if (idx >= 0) await kickSeatUser(idx);
-    };
+    document.getElementById("leaveSeatBtn").onclick = async () => { if (currentUser) { const idx = seatsState.indexOf(currentUser.uid); if (idx >= 0) await kickSeatUser(idx); } };
     document.getElementById("clearSeatsBtn").onclick = async () => {
       if (!currentUser || seatsState[0] !== currentUser.uid) return setMsg("শুধু Host (Seat 1) Clear All করতে পারবে।");
       await setDoc(doc(db, "rooms", activeRoomId), { seats: Array(21).fill(null), seatMeta: {} }, { merge: true });
@@ -932,32 +1028,28 @@
 
     function decorateSeatEl(el, i, uid, isMine) {
       el.className = `seat-btn ${i === 0 ? "host" : ""} ${uid ? "occupied" : ""} ${isMine ? "mine" : ""}`;
-      el.textContent = seatMeta[String(i)]?.emoji || (uid ? "🎙️" : "🛋️");
+      const photo = uid ? (seatProfiles[uid] || (isMine ? myPhotoUrl : "")) : "";
+      if (photo) el.innerHTML = `<img src="${esc(photo)}" alt="Seat ${i + 1}" />`;
+      else el.textContent = seatMeta[String(i)]?.emoji || (uid ? "🎙️" : "🛋️");
     }
-
     function renderSeats() {
       const hostBtn = document.getElementById("hostSeatBtn");
       const hostLabel = document.getElementById("hostSeatLabel");
       const grid = document.getElementById("seatsGrid");
       grid.innerHTML = "";
-      const entries = [];
-      let busy = 0;
+      const entries = []; let busy = 0;
 
-      const hostUid = seatsState[0];
-      const hostMine = currentUser && hostUid === currentUser.uid;
+      const hostUid = seatsState[0], hostMine = currentUser && hostUid === currentUser.uid;
       if (hostUid) { busy++; entries.push({ seatIndex: 0, seat: 1, uid: hostUid }); }
       decorateSeatEl(hostBtn, 0, hostUid, hostMine);
       hostLabel.textContent = hostMine ? "1 • You" : hostUid ? `1 • ${hostUid.slice(0, 5)}` : "1";
       hostBtn.onclick = () => toggleSeat(0);
 
       for (let i = 1; i < 21; i++) {
-        const uid = seatsState[i];
-        const isMine = currentUser && uid === currentUser.uid;
+        const uid = seatsState[i], isMine = currentUser && uid === currentUser.uid;
         if (uid) { busy++; entries.push({ seatIndex: i, seat: i + 1, uid }); }
         const cell = document.createElement("div"); cell.className = "seat-cell";
-        const btn = document.createElement("div");
-        decorateSeatEl(btn, i, uid, isMine);
-        btn.onclick = () => toggleSeat(i);
+        const btn = document.createElement("div"); decorateSeatEl(btn, i, uid, isMine); btn.onclick = () => toggleSeat(i);
         const lbl = document.createElement("div"); lbl.className = "seat-label";
         lbl.textContent = isMine ? `${i + 1} • You` : uid ? `${i + 1} • ${uid.slice(0, 4)}` : `${i + 1}`;
         cell.append(btn, lbl); grid.append(cell);
@@ -967,9 +1059,7 @@
       const amHost = currentUser && hostUid === currentUser.uid;
       const listEl = document.getElementById("seatUsersList");
       listEl.innerHTML = entries.length ? entries.map((e) => {
-        const isSelf = currentUser && e.uid === currentUser.uid;
-        const isF = followingSet.has(e.uid);
-        const meta = seatMeta[String(e.seatIndex)] || {};
+        const isSelf = currentUser && e.uid === currentUser.uid, isF = followingSet.has(e.uid), meta = seatMeta[String(e.seatIndex)] || {};
         return `<div class="seat-board">
           <div class="row">
             <span style="flex:1;font-size:12px;"><strong>S${e.seat}</strong> ${meta.muted ? "🔇" : "🎙️"} ${meta.emoji || ""}: ${esc(e.uid)}</span>
@@ -978,288 +1068,4 @@
           ${(isSelf || amHost) ? `<div class="row">
             <div class="seat-emoji-strip">${SEAT_EMOJIS.map((em) => `<button type="button" class="seat-emoji-chip" data-seat="${e.seatIndex}" data-em="${em}">${em}</button>`).join("")}</div>
             <div class="row" style="gap:5px;">
-              <button type="button" class="btn btn-soft mute-seat-btn" data-seat="${e.seatIndex}">${meta.muted ? "Unmute" : "Mute"}</button>
-              <button type="button" class="btn btn-danger kick-seat-btn" data-seat="${e.seatIndex}">Kick</button>
-            </div>
-          </div>` : ""}
-        </div>`;
-      }).join("") : `<span class="muted">No user on seats.</span>`;
-
-      listEl.querySelectorAll(".toggle-follow-btn").forEach((b) => (b.onclick = () => toggleFollow(b.dataset.uid)));
-      listEl.querySelectorAll(".mute-seat-btn").forEach((b) => (b.onclick = () => toggleSeatMute(Number(b.dataset.seat))));
-      listEl.querySelectorAll(".kick-seat-btn").forEach((b) => (b.onclick = () => kickSeatUser(Number(b.dataset.seat))));
-      listEl.querySelectorAll(".seat-emoji-chip").forEach((b) => (b.onclick = () => setSeatEmoji(Number(b.dataset.seat), b.dataset.em)));
-    }
-
-    async function toggleFollow(targetUid) {
-      if (!currentUser || targetUid === currentUser.uid) return;
-      const fRef = doc(db, "users", currentUser.uid, "following", targetUid);
-      const exists = followingSet.has(targetUid);
-      await setDoc(fRef, { active: !exists, targetUid, updatedAt: serverTimestamp() }, { merge: true });
-    }
-
-    document.getElementById("stageChatForm").onsubmit = async (e) => {
-      e.preventDefault();
-      if (!currentUser) return;
-      if (!isFaceVerified) return openFaceGate();
-      const inp = document.getElementById("stageChatInput");
-      const text = inp.value.trim();
-      if (!text) return;
-      inp.value = "";
-      await addDoc(collection(db, "roomMessages"), { roomId: activeRoomId, uid: currentUser.uid, text, createdAt: serverTimestamp() });
-    };
-
-    // 24h Tasks
-    function formatHMS(ms) {
-      const t = Math.ceil(ms / 1000);
-      return `${String(Math.floor(t / 3600)).padStart(2, "0")}:${String(Math.floor((t % 3600) / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
-    }
-    function refreshTaskButtonsUI() {
-      document.querySelectorAll("[data-task]").forEach((btn) => {
-        const last = Number(userTaskClaims?.[btn.dataset.task] || 0);
-        const rem = last ? Math.max(0, last + TASK_COOLDOWN_MS - Date.now()) : 0;
-        btn.disabled = rem > 0;
-        btn.textContent = rem > 0 ? `Wait ${formatHMS(rem)}` : (btn.dataset.defaultText || "Claim (24h)");
-      });
-    }
-    document.querySelectorAll("[data-task]").forEach((btn) => {
-      btn.dataset.defaultText = btn.textContent.trim();
-      btn.onclick = async () => {
-        if (!currentUser) return;
-        if (!isFaceVerified) return openFaceGate();
-        const taskId = btn.dataset.task, wallet = btn.dataset.wallet, amount = Number(btn.dataset.amount);
-        const uRef = doc(db, "users", currentUser.uid);
-        try {
-          await runTransaction(db, async (tx) => {
-            const snap = await tx.get(uRef);
-            const d = snap.exists() ? snap.data() : {};
-            const claims = d.taskClaims || {};
-            const nowMs = Date.now();
-            if (claims[taskId] && nowMs - Number(claims[taskId]) < TASK_COOLDOWN_MS) {
-              throw new Error(`বাকি ${formatHMS(Number(claims[taskId]) + TASK_COOLDOWN_MS - nowMs)}`);
-            }
-            const nextBal = Number(d[wallet] ?? 0) + amount;
-            const nextExp = Number(d.vipExp ?? 0) + (wallet === "coins" ? amount : 0);
-            tx.set(uRef, { [wallet]: nextBal, vipExp: nextExp, taskClaims: { ...claims, [taskId]: nowMs } }, { merge: true });
-            writeLedgerTx(tx, currentUser.uid, { type: "task", wallet, delta: amount, balanceAfter: nextBal, vipExpDelta: wallet === "coins" ? amount : 0, note: `24h Task: ${taskId}` });
-          });
-          setMsg(`Claimed +${amount.toLocaleString()}`);
-        } catch (e) { setMsg(e.message); }
-      };
-    });
-    setInterval(refreshTaskButtonsUI, 1000);
-
-    // Recharge & Withdraw
-    document.querySelectorAll(".pack-btn").forEach((b) => (b.onclick = () => {
-      document.querySelectorAll(".pack-btn").forEach((x) => x.classList.remove("active"));
-      b.classList.add("active");
-      selectedPack = { coins: Number(b.dataset.coins), bdt: Number(b.dataset.bdt) };
-    }));
-    document.getElementById("submitRechargeBtn").onclick = async () => {
-      if (!currentUser) return;
-      if (!isFaceVerified) return openFaceGate();
-      const trxId = document.getElementById("rechargeTrxId").value.trim();
-      if (!trxId) return setMsg("TrxID দিন।");
-      const dup = await getDoc(doc(db, "trxLocks", trxId));
-      if (dup.exists()) return setMsg("এই TrxID ইতিমধ্যে ব্যবহৃত হয়েছে।");
-      await setDoc(doc(db, "trxLocks", trxId), { uid: currentUser.uid, createdAt: serverTimestamp() });
-      await addDoc(collection(db, "rechargeRequests"), {
-        uid: currentUser.uid, method: document.getElementById("rechargeMethod").value,
-        coins: selectedPack.coins, bdt: selectedPack.bdt, trxId, status: "pending", createdAt: serverTimestamp()
-      });
-      document.getElementById("rechargeTrxId").value = "";
-      setMsg("Recharge request submitted.");
-    };
-
-    document.getElementById("submitWithdrawBtn").onclick = async () => {
-      if (!currentUser) return;
-      if (!isFaceVerified) return openFaceGate();
-      if (approvedRechargeCount < 1) return setMsg("উত্তোলনের শর্ত পূরণ হয়নি।");
-      const pts = Number(document.getElementById("withdrawPoints").value || 0);
-      const acc = document.getElementById("withdrawAccount").value.trim();
-      const wPass = document.getElementById("withdrawPassInput").value;
-      if (pts < MIN_WITHDRAW_PTS) return setMsg("মিনিমাম 100,000 pts ($10) লাগবে।");
-      if (!acc) return setMsg("ওয়ালেট নম্বর দিন।");
-      if (!wPass || (await sha256Hex(wPass)) !== withdrawPassHashSaved) return setMsg("ভুল Withdraw Password।");
-
-      const uRef = doc(db, "users", currentUser.uid);
-      try {
-        await runTransaction(db, async (tx) => {
-          const snap = await tx.get(uRef);
-          const d = snap.exists() ? snap.data() : {};
-          const cur = Number(d.hostPoints ?? 0);
-          if (cur < pts) throw new Error("পর্যাপ্ত Host Points নেই।");
-          const next = cur - pts;
-          tx.update(uRef, { hostPoints: next });
-          writeLedgerTx(tx, currentUser.uid, { type: "withdraw", wallet: "hostPoints", delta: -pts, balanceAfter: next, note: `${document.getElementById("withdrawMethod").value} ($${(pts / 10000).toFixed(2)})` });
-        });
-        await addDoc(collection(db, "withdrawRequests"), {
-          uid: currentUser.uid, method: document.getElementById("withdrawMethod").value,
-          account: acc, points: pts, usd: pts / 10000, status: "pending", createdAt: serverTimestamp()
-        });
-        document.getElementById("withdrawPassInput").value = "";
-        setMsg("Withdraw request submitted.");
-      } catch (e) { setMsg(e.message); }
-    };
-
-    // Gift Bottom Sheet
-    const giftBackdrop = document.getElementById("giftSheetBackdrop");
-    const multMenu = document.getElementById("multMenu");
-    const openGiftSheet = () => { giftBackdrop.classList.add("open"); renderGiftCatalog(); };
-    const closeGiftSheet = () => { multMenu.classList.remove("open"); giftBackdrop.classList.remove("open"); };
-    document.getElementById("openGiftTopBtn").onclick = openGiftSheet;
-    document.getElementById("closeGiftSheetBtn").onclick = closeGiftSheet;
-    giftBackdrop.onclick = closeGiftSheet;
-    document.getElementById("giftAllToggleBtn").onclick = () => {
-      giftToAllSeated = !giftToAllSeated;
-      document.getElementById("giftAllToggleBtn").classList.toggle("active", giftToAllSeated);
-      document.getElementById("giftTargetLabel").textContent = giftToAllSeated ? "Target: All Seated" : `Target: ${selectedReceiverUid ? selectedReceiverUid.slice(0, 8) : "Select Seat UID"}`;
-      renderGiftCatalog();
-    };
-    document.querySelectorAll(".gift-tab").forEach((t) => (t.onclick = () => {
-      document.querySelectorAll(".gift-tab").forEach((x) => x.classList.remove("active"));
-      t.classList.add("active"); activeGiftCat = t.dataset.cat; renderGiftCatalog();
-    }));
-    multMenu.querySelectorAll("button").forEach((b) => (b.onclick = () => {
-      selectedGiftMult = Number(b.dataset.m); multMenu.classList.remove("open"); renderGiftCatalog();
-    }));
-
-    function fmtCost(c) { return c >= 1000 ? `${(c / 1000).toFixed(c % 1000 ? 1 : 0)}k` : String(c); }
-    function renderGiftCatalog() {
-      document.getElementById("giftSheetCoins").textContent = `${Number(document.getElementById("coinsVal").textContent || 0).toLocaleString()} ▸`;
-      const list = GIFT_ITEMS.filter((g) => g.cat === activeGiftCat).sort((a, b) => a.cost - b.cost);
-      const activeGift = list.find((g) => g.id === selectedGiftId) || list[0];
-      if (activeGift) selectedGiftId = activeGift.id;
-      const receivers = giftToAllSeated
-        ? Array.from(new Set(seatsState.filter((u) => u && currentUser && u !== currentUser.uid)))
-        : (selectedReceiverUid ? [selectedReceiverUid] : []);
-      const total = (activeGift?.cost || 0) * selectedGiftMult * Math.max(1, receivers.length);
-      document.getElementById("giftSheetTotal").textContent = `Total: ${total.toLocaleString()} coins (${activeGift?.cost || 0} × x${selectedGiftMult} × ${receivers.length || 1})`;
-
-      const grid = document.getElementById("giftCatalogGrid");
-      grid.innerHTML = list.map((g) => {
-        const isSel = g.id === activeGift.id;
-        return `<div class="gift-tile ${isSel ? "selected" : ""}" data-id="${g.id}">
-          ${isSel ? `<span class="mult-badge" id="openMultMenuBtn">x${selectedGiftMult} ▾</span>` : ""}
-          <span class="ico">${g.ico}</span>
-          <div class="name">${esc(g.name)}</div>
-          <div class="cost">🪙 ${fmtCost(g.cost)}</div>
-          ${isSel ? `<button type="button" class="gift-send-btn" id="sheetSendGiftBtn">Send</button>` : ""}
-        </div>`;
-      }).join("");
-      grid.querySelectorAll(".gift-tile").forEach((tile) => (tile.onclick = () => { selectedGiftId = tile.dataset.id; renderGiftCatalog(); }));
-      const mBtn = document.getElementById("openMultMenuBtn");
-      if (mBtn) mBtn.onclick = (e) => {
-        e.stopPropagation();
-        const r = mBtn.getBoundingClientRect();
-        multMenu.style.top = `${Math.max(12, r.top - 155)}px`;
-        multMenu.style.left = `${Math.min(window.innerWidth - 130, r.left - 30)}px`;
-        multMenu.classList.add("open");
-      };
-      const sBtn = document.getElementById("sheetSendGiftBtn");
-      if (sBtn) sBtn.onclick = (e) => { e.stopPropagation(); sendCatalogGift(activeGift, receivers); };
-    }
-
-    async function sendCatalogGift(gift, receivers) {
-      if (!currentUser) return;
-      if (!isFaceVerified) return openFaceGate();
-      if (!receivers.length) return setMsg("সিটে বসা কারও UID সিলেক্ট করুন বা All চাপুন।");
-      const perR = gift.cost * selectedGiftMult, totalCost = perR * receivers.length;
-      try {
-        await runTransaction(db, async (tx) => {
-          const sRef = doc(db, "users", currentUser.uid);
-          const sSnap = await tx.get(sRef);
-          const sCoins = Number(sSnap.data()?.coins ?? 0);
-          if (sCoins < totalCost) throw new Error("পর্যাপ্ত Coins নেই।");
-          const rSnaps = await Promise.all(receivers.map((uid) => tx.get(doc(db, "users", uid))));
-          const nextCoins = sCoins - totalCost;
-          const nextExp = Number(sSnap.data()?.vipExp ?? 0) + totalCost;
-          tx.update(sRef, { coins: nextCoins, vipExp: nextExp });
-          writeLedgerTx(tx, currentUser.uid, { type: "gift_sent", wallet: "coins", delta: -totalCost, balanceAfter: nextCoins, vipExpDelta: totalCost, note: `${gift.name} x${selectedGiftMult} → ${receivers.length}` });
-          rSnaps.forEach((snap, i) => {
-            if (snap.exists()) {
-              const nextPts = Number(snap.data().hostPoints ?? 0) + perR;
-              tx.update(doc(db, "users", receivers[i]), { hostPoints: nextPts });
-              writeLedgerTx(tx, receivers[i], { type: "gift_recv", wallet: "hostPoints", delta: perR, balanceAfter: nextPts, note: `From ${currentUser.uid.slice(0, 6)} (${gift.name} x${selectedGiftMult})` });
-            }
-          });
-        });
-        setMsg(`Sent ${gift.name} x${selectedGiftMult} (${totalCost.toLocaleString()} coins).`);
-        renderGiftCatalog();
-      } catch (e) { setMsg(e.message); }
-    }
-
-    // Auth Listener
-    onAuthStateChanged(auth, (user) => {
-      [unsubUser, unsubFollowing, unsubLedger, unsubWithdraws, unsubRecharges].forEach((u) => u && u());
-      currentUser = user;
-      if (!user) {
-        document.getElementById("authGateModal").classList.add("open");
-        return;
-      }
-      document.getElementById("authGateModal").classList.remove("open");
-      document.getElementById("myUidLabel").textContent = `UID: ${user.uid}`;
-      subscribeActiveRoom("main-room");
-      subscribeRoomsLobby();
-
-      unsubUser = onSnapshot(doc(db, "users", user.uid), (s) => {
-        const d = s.exists() ? s.data() : {};
-        document.getElementById("myPhoneLabel").textContent = `Phone: ${d.phone || "-"}`;
-        document.getElementById("coinsVal").textContent = Number(d.coins ?? 0).toLocaleString();
-        document.getElementById("hostPointsVal").textContent = Number(d.hostPoints ?? 0).toLocaleString();
-        withdrawPassHashSaved = d.withdrawPassHash || "";
-        userTaskClaims = d.taskClaims || {};
-        isFaceVerified = Boolean(d.faceVerified);
-        renderVipUI(d.vipExp ?? 0);
-        refreshTaskButtonsUI();
-        if (!isFaceVerified) openFaceGate(); else closeFaceGate();
-      });
-
-      unsubRecharges = onSnapshot(query(collection(db, "rechargeRequests"), where("uid", "==", user.uid), where("status", "==", "approved")), (snap) => {
-        approvedRechargeCount = snap.size;
-      });
-
-      unsubWithdraws = onSnapshot(query(collection(db, "withdrawRequests"), where("uid", "==", user.uid), orderBy("createdAt", "desc"), limit(10)), (snap) => {
-        document.getElementById("withdrawNoticeBox").innerHTML = snap.docs.map((d) => {
-          const x = d.data();
-          return `<div class="chat-item"><strong>${esc(x.method)}</strong> • ${Number(x.points || 0).toLocaleString()} pts • <span class="badge">${esc(x.status)}</span></div>`;
-        }).join("");
-      });
-
-      unsubFollowing = onSnapshot(collection(db, "users", user.uid, "following"), (snap) => {
-        followingSet = new Set(snap.docs.filter((d) => d.data().active).map((d) => d.id));
-        const arr = Array.from(followingSet);
-        document.getElementById("followingCountBadge").textContent = String(arr.length);
-        const listEl = document.getElementById("followingList");
-        listEl.innerHTML = arr.length ? arr.map((uid) => `<div class="row seat-board">
-          <span style="font-size:12px;">${esc(uid)}</span>
-          <div class="row" style="gap:5px;">
-            <button type="button" class="btn btn-soft visit-room-btn" data-uid="${esc(uid)}">Room</button>
-            <button type="button" class="btn btn-danger unfollow-btn" data-uid="${esc(uid)}">Unfollow</button>
-          </div>
-        </div>`).join("") : `<span class="muted">Not following anyone yet.</span>`;
-        listEl.querySelectorAll(".visit-room-btn").forEach((b) => (b.onclick = () => { subscribeActiveRoom(`room_${b.dataset.uid}`); openView("homeView"); }));
-        listEl.querySelectorAll(".unfollow-btn").forEach((b) => (b.onclick = () => toggleFollow(b.dataset.uid)));
-        renderSeats();
-      });
-
-      unsubLedger = onSnapshot(query(collection(db, "coinLedger"), where("uid", "==", user.uid), orderBy("createdAt", "desc"), limit(30)), (snap) => {
-        let totalIn = 0, totalOut = 0;
-        const rows = [];
-        snap.forEach((d) => {
-          const x = d.data(), delta = Number(x.delta || 0);
-          if (delta >= 0) totalIn += delta; else totalOut += Math.abs(delta);
-          rows.push(`<div class="chat-item">
-            <div class="chat-meta"><strong>${esc(x.type)}</strong><span style="color:${delta >= 0 ? "#166534" : "#991b1b"};font-weight:800;">${delta >= 0 ? "+" : ""}${delta.toLocaleString()} ${x.wallet === "hostPoints" ? "pts" : "coins"}</span></div>
-            <div class="row" style="font-size:12px;"><span class="muted">${esc(x.note || "")}</span><span class="muted">Bal: ${Number(x.balanceAfter ?? 0).toLocaleString()}</span></div>
-          </div>`);
-        });
-        document.getElementById("ledgerCountBadge").textContent = String(snap.size);
-        document.getElementById("ledgerTotalIn").textContent = totalIn.toLocaleString();
-        document.getElementById("ledgerTotalOut").textContent = totalOut.toLocaleString();
-        document.getElementById("coinLedgerList").innerHTML = rows.join("") || `<p class="muted" style="margin:0;">No coin transactions yet.</p>`;
-      });
-    });
-  </script>
-</body>
-</html>
+              <button type="button" class="btn btn-soft mute-
