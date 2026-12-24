@@ -48,6 +48,7 @@
     .btn {
       border: none; border-radius: 10px; padding: 8px 12px; font-weight: 700;
       font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      user-select: none; -webkit-user-select: none;
     }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #fff; }
@@ -161,6 +162,7 @@
     .seg-btn {
       border: 1px solid var(--border); background: #f3f4f6; border-radius: 10px;
       padding: 8px; font-weight: 700; font-size: 12px; cursor: pointer;
+      user-select: none; -webkit-user-select: none;
     }
     .seg-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
@@ -200,7 +202,7 @@
       border-radius: 50%; pointer-events: none;
     }
 
-    /* Gift Bottom Sheet (raised & compact) */
+    /* Gift Bottom Sheet */
     .gift-sheet-backdrop {
       position: fixed; inset: 0; background: rgba(2, 6, 23, 0.55);
       z-index: 60; display: none; align-items: flex-end; justify-content: center;
@@ -755,6 +757,7 @@
       document.getElementById("tabLoginBtn").classList.toggle("active", mode === "login");
       document.getElementById("tabRegisterBtn").classList.toggle("active", mode === "register");
       document.getElementById("registerExtraFields").style.display = mode === "register" ? "block" : "none";
+      document.getElementById("authModalMsg").textContent = "Ready.";
     }
     document.getElementById("tabLoginBtn").onclick = () => setAuthMode("login");
     document.getElementById("tabRegisterBtn").onclick = () => setAuthMode("register");
@@ -769,7 +772,8 @@
 
       const email = `${phone13}@phone.friendparty.local`;
       const btn = document.getElementById("authSubmitBtn");
-      btn.disabled = true; msg.textContent = "Processing...";
+      btn.disabled = true;
+      msg.textContent = "Processing...";
       try {
         if (authMode === "register") {
           if (wPass.length < 4) throw new Error("আলাদা Withdraw Password অন্তত ৪ অক্ষরের দিন।");
@@ -784,9 +788,14 @@
         } else {
           await signInWithEmailAndPassword(auth, email, pass);
         }
+        msg.textContent = "Success.";
         document.getElementById("authGateModal").classList.remove("open");
-      } catch (e) { msg.textContent = e.message; }
-      finally { btn.disabled = false; }
+      } catch (e) {
+        const code = e?.code ? `[${e.code}] ` : "";
+        msg.textContent = `${code}${e?.message || "Auth failed"}`;
+      } finally {
+        btn.disabled = false;
+      }
     };
     document.getElementById("logoutBtn").onclick = () => signOut(auth);
 
@@ -907,7 +916,7 @@
         document.getElementById("liveViewerListBox").innerHTML = active.length
           ? active.map((v) => `<div class="viewer-chip"><span>${esc(String(v.uid).slice(0, 10))}</span><span class="muted" style="color:#86efac;">Live</span></div>`).join("")
           : `<span class="muted" style="color:#cbd5e1;">No active viewers.</span>`;
-      });
+      }, () => {});
     }
     document.getElementById("liveViewerBtn").onclick = () => document.getElementById("liveViewerListBox").classList.toggle("open");
     window.addEventListener("pagehide", () => { if (trackedViewerRoomId && trackedViewerUid) removeViewerPresence(trackedViewerRoomId, trackedViewerUid); });
@@ -947,7 +956,7 @@
         renderSeats();
         const updated = await syncSeatProfiles(seatsState);
         if (updated) renderSeats();
-      });
+      }, (err) => setMsg(`Room sync error: ${err.code || err.message}`));
 
       unsubRoomMsgs = onSnapshot(
         query(collection(db, "roomMessages"), where("roomId", "==", activeRoomId), orderBy("createdAt", "desc"), limit(30)),
@@ -959,7 +968,8 @@
           document.getElementById("roomChatBox").innerHTML = docs.map((m) =>
             `<div class="chat-item"><div class="chat-meta"><strong>${esc(m.uid)}</strong></div><div>${esc(m.text)}</div></div>`
           ).join("");
-        }
+        },
+        () => {}
       );
       subscribeRoomViewers(activeRoomId);
     }
@@ -976,7 +986,7 @@
           </div>`;
         }).join("") || `<span class="muted">No rooms yet.</span>`;
         wrap.querySelectorAll(".join-room-btn").forEach((b) => (b.onclick = () => { subscribeActiveRoom(b.dataset.room); openView("homeView"); }));
-      });
+      }, () => {});
     }
     document.getElementById("joinMainRoomBtn").onclick = () => subscribeActiveRoom("main-room");
     document.getElementById("joinMyRoomBtn").onclick = () => currentUser && subscribeActiveRoom(`room_${currentUser.uid}`);
@@ -1068,4 +1078,267 @@
           ${(isSelf || amHost) ? `<div class="row">
             <div class="seat-emoji-strip">${SEAT_EMOJIS.map((em) => `<button type="button" class="seat-emoji-chip" data-seat="${e.seatIndex}" data-em="${em}">${em}</button>`).join("")}</div>
             <div class="row" style="gap:5px;">
-              <button type="button" class="btn btn-soft mute-
+              <button type="button" class="btn btn-soft mute-seat-btn" data-seat="${e.seatIndex}">${meta.muted ? "Unmute" : "Mute"}</button>
+              <button type="button" class="btn btn-danger kick-seat-btn" data-seat="${e.seatIndex}">Kick</button>
+            </div>
+          </div>` : ""}
+        </div>`;
+      }).join("") : `<span class="muted">No user on seats.</span>`;
+
+      listEl.querySelectorAll(".toggle-follow-btn").forEach((b) => (b.onclick = () => toggleFollow(b.dataset.uid)));
+      listEl.querySelectorAll(".mute-seat-btn").forEach((b) => (b.onclick = () => toggleSeatMute(Number(b.dataset.seat))));
+      listEl.querySelectorAll(".kick-seat-btn").forEach((b) => (b.onclick = () => kickSeatUser(Number(b.dataset.seat))));
+      listEl.querySelectorAll(".seat-emoji-chip").forEach((b) => (b.onclick = () => setSeatEmoji(Number(b.dataset.seat), b.dataset.em)));
+    }
+    async function toggleFollow(targetUid) {
+      if (!currentUser || targetUid === currentUser.uid) return;
+      const fRef = doc(db, "users", currentUser.uid, "following", targetUid);
+      await setDoc(fRef, { active: !followingSet.has(targetUid), targetUid, updatedAt: serverTimestamp() }, { merge: true });
+    }
+    document.getElementById("stageChatForm").onsubmit = async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      if (!isFaceVerified) return openFaceGate();
+      const inp = document.getElementById("stageChatInput"), text = inp.value.trim();
+      if (!text) return; inp.value = "";
+      await addDoc(collection(db, "roomMessages"), { roomId: activeRoomId, uid: currentUser.uid, text, createdAt: serverTimestamp() });
+    };
+
+    // 24h Tasks
+    function formatHMS(ms) {
+      const t = Math.ceil(ms / 1000);
+      return `${String(Math.floor(t / 3600)).padStart(2, "0")}:${String(Math.floor((t % 3600) / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
+    }
+    function refreshTaskButtonsUI() {
+      document.querySelectorAll("[data-task]").forEach((btn) => {
+        const last = Number(userTaskClaims?.[btn.dataset.task] || 0);
+        const rem = last ? Math.max(0, last + TASK_COOLDOWN_MS - Date.now()) : 0;
+        btn.disabled = rem > 0;
+        btn.textContent = rem > 0 ? `Wait ${formatHMS(rem)}` : (btn.dataset.defaultText || "Claim (24h)");
+      });
+    }
+    document.querySelectorAll("[data-task]").forEach((btn) => {
+      btn.dataset.defaultText = btn.textContent.trim();
+      btn.onclick = async () => {
+        if (!currentUser) return;
+        if (!isFaceVerified) return openFaceGate();
+        const taskId = btn.dataset.task, wallet = btn.dataset.wallet, amount = Number(btn.dataset.amount);
+        const uRef = doc(db, "users", currentUser.uid);
+        try {
+          await runTransaction(db, async (tx) => {
+            const snap = await tx.get(uRef), d = snap.exists() ? snap.data() : {}, claims = d.taskClaims || {}, nowMs = Date.now();
+            if (claims[taskId] && nowMs - Number(claims[taskId]) < TASK_COOLDOWN_MS) throw new Error(`বাকি ${formatHMS(Number(claims[taskId]) + TASK_COOLDOWN_MS - nowMs)}`);
+            const nextBal = Number(d[wallet] ?? 0) + amount, nextExp = Number(d.vipExp ?? 0) + (wallet === "coins" ? amount : 0);
+            tx.set(uRef, { [wallet]: nextBal, vipExp: nextExp, taskClaims: { ...claims, [taskId]: nowMs } }, { merge: true });
+            writeLedgerTx(tx, currentUser.uid, { type: "task", wallet, delta: amount, balanceAfter: nextBal, vipExpDelta: wallet === "coins" ? amount : 0, note: `24h Task: ${taskId}` });
+          });
+          setMsg(`Claimed +${amount.toLocaleString()}`);
+        } catch (e) { setMsg(e.message); }
+      };
+    });
+    setInterval(refreshTaskButtonsUI, 1000);
+
+    // Recharge & Withdraw
+    document.querySelectorAll(".pack-btn").forEach((b) => (b.onclick = () => {
+      document.querySelectorAll(".pack-btn").forEach((x) => x.classList.remove("active"));
+      b.classList.add("active"); selectedPack = { coins: Number(b.dataset.coins), bdt: Number(b.dataset.bdt) };
+    }));
+    document.getElementById("submitRechargeBtn").onclick = async () => {
+      if (!currentUser) return;
+      if (!isFaceVerified) return openFaceGate();
+      const trxId = document.getElementById("rechargeTrxId").value.trim();
+      if (!trxId) return setMsg("TrxID দিন।");
+      if ((await getDoc(doc(db, "trxLocks", trxId))).exists()) return setMsg("এই TrxID ইতিমধ্যে ব্যবহৃত হয়েছে।");
+      await setDoc(doc(db, "trxLocks", trxId), { uid: currentUser.uid, createdAt: serverTimestamp() });
+      await addDoc(collection(db, "rechargeRequests"), {
+        uid: currentUser.uid, method: document.getElementById("rechargeMethod").value,
+        coins: selectedPack.coins, bdt: selectedPack.bdt, trxId, status: "pending", createdAt: serverTimestamp()
+      });
+      document.getElementById("rechargeTrxId").value = "";
+      setMsg("Recharge request submitted.");
+    };
+    document.getElementById("submitWithdrawBtn").onclick = async () => {
+      if (!currentUser) return;
+      if (!isFaceVerified) return openFaceGate();
+      if (approvedRechargeCount < 1) return setMsg("উত্তোলনের শর্ত পূরণ হয়নি।");
+      const pts = Number(document.getElementById("withdrawPoints").value || 0);
+      const acc = document.getElementById("withdrawAccount").value.trim();
+      const wPass = document.getElementById("withdrawPassInput").value;
+      if (pts < MIN_WITHDRAW_PTS) return setMsg("মিনিমাম 100,000 pts ($10) লাগবে।");
+      if (!acc) return setMsg("ওয়ালেট নম্বর দিন।");
+      if (!wPass || (await sha256Hex(wPass)) !== withdrawPassHashSaved) return setMsg("ভুল Withdraw Password।");
+      const uRef = doc(db, "users", currentUser.uid);
+      try {
+        await runTransaction(db, async (tx) => {
+          const snap = await tx.get(uRef), cur = Number(snap.data()?.hostPoints ?? 0);
+          if (cur < pts) throw new Error("পর্যাপ্ত Host Points নেই।");
+          const next = cur - pts;
+          tx.update(uRef, { hostPoints: next });
+          writeLedgerTx(tx, currentUser.uid, { type: "withdraw", wallet: "hostPoints", delta: -pts, balanceAfter: next, note: `${document.getElementById("withdrawMethod").value} ($${(pts / 10000).toFixed(2)})` });
+        });
+        await addDoc(collection(db, "withdrawRequests"), {
+          uid: currentUser.uid, method: document.getElementById("withdrawMethod").value,
+          account: acc, points: pts, usd: pts / 10000, status: "pending", createdAt: serverTimestamp()
+        });
+        document.getElementById("withdrawPassInput").value = "";
+        setMsg("Withdraw request submitted.");
+      } catch (e) { setMsg(e.message); }
+    };
+
+    // Gift Bottom Sheet
+    const giftBackdrop = document.getElementById("giftSheetBackdrop"), multMenu = document.getElementById("multMenu");
+    const openGiftSheet = () => { giftBackdrop.classList.add("open"); renderGiftCatalog(); };
+    const closeGiftSheet = () => { multMenu.classList.remove("open"); giftBackdrop.classList.remove("open"); };
+    document.getElementById("openGiftTopBtn").onclick = openGiftSheet;
+    document.getElementById("closeGiftSheetBtn").onclick = closeGiftSheet;
+    giftBackdrop.onclick = closeGiftSheet;
+    document.getElementById("giftAllToggleBtn").onclick = () => {
+      giftToAllSeated = !giftToAllSeated;
+      document.getElementById("giftAllToggleBtn").classList.toggle("active", giftToAllSeated);
+      document.getElementById("giftTargetLabel").textContent = giftToAllSeated ? "Target: All Seated" : `Target: ${selectedReceiverUid ? selectedReceiverUid.slice(0, 8) : "Select Seat UID"}`;
+      renderGiftCatalog();
+    };
+    document.querySelectorAll(".gift-tab").forEach((t) => (t.onclick = () => {
+      document.querySelectorAll(".gift-tab").forEach((x) => x.classList.remove("active"));
+      t.classList.add("active"); activeGiftCat = t.dataset.cat; renderGiftCatalog();
+    }));
+    multMenu.querySelectorAll("button").forEach((b) => (b.onclick = () => {
+      selectedGiftMult = Number(b.dataset.m); multMenu.classList.remove("open"); renderGiftCatalog();
+    }));
+    function fmtCost(c) { return c >= 1000 ? `${(c / 1000).toFixed(c % 1000 ? 1 : 0)}k` : String(c); }
+    function renderGiftCatalog() {
+      const coinsNow = Number(String(document.getElementById("coinsVal")?.textContent || "0").replace(/[^\d.-]/g, "")) || 0;
+      document.getElementById("giftSheetCoins").textContent = `${coinsNow.toLocaleString()} ▸`;
+      const list = GIFT_ITEMS.filter((g) => g.cat === activeGiftCat).sort((a, b) => a.cost - b.cost);
+      const activeGift = list.find((g) => g.id === selectedGiftId) || list[0];
+      if (activeGift) selectedGiftId = activeGift.id;
+      const receivers = giftToAllSeated ? Array.from(new Set(seatsState.filter((u) => u && currentUser && u !== currentUser.uid))) : (selectedReceiverUid ? [selectedReceiverUid] : []);
+      const total = (activeGift?.cost || 0) * selectedGiftMult * Math.max(1, receivers.length);
+      document.getElementById("giftSheetTotal").textContent = `Total: ${total.toLocaleString()} coins (${activeGift?.cost || 0} × x${selectedGiftMult} × ${receivers.length || 1})`;
+      const grid = document.getElementById("giftCatalogGrid");
+      grid.innerHTML = list.map((g) => {
+        const isSel = g.id === activeGift.id;
+        return `<div class="gift-tile ${isSel ? "selected" : ""}" data-id="${g.id}">
+          ${isSel ? `<span class="mult-badge" id="openMultMenuBtn">x${selectedGiftMult} ▾</span>` : ""}
+          <span class="ico">${g.ico}</span>
+          <div class="name">${esc(g.name)}</div>
+          <div class="cost">🪙 ${fmtCost(g.cost)}</div>
+          ${isSel ? `<button type="button" class="gift-send-btn" id="sheetSendGiftBtn">Send</button>` : ""}
+        </div>`;
+      }).join("");
+      grid.querySelectorAll(".gift-tile").forEach((tile) => (tile.onclick = () => { selectedGiftId = tile.dataset.id; renderGiftCatalog(); }));
+      const mBtn = document.getElementById("openMultMenuBtn");
+      if (mBtn) mBtn.onclick = (e) => {
+        e.stopPropagation();
+        const r = mBtn.getBoundingClientRect();
+        multMenu.style.top = `${Math.max(12, r.top - 155)}px`;
+        multMenu.style.left = `${Math.min(window.innerWidth - 130, r.left - 30)}px`;
+        multMenu.classList.add("open");
+      };
+      const sBtn = document.getElementById("sheetSendGiftBtn");
+      if (sBtn) sBtn.onclick = (e) => { e.stopPropagation(); sendCatalogGift(activeGift, receivers); };
+    }
+    async function sendCatalogGift(gift, receivers) {
+      if (!currentUser) return;
+      if (!isFaceVerified) return openFaceGate();
+      if (!receivers.length) return setMsg("সিটে বসা কারও UID সিলেক্ট করুন বা All চাপুন।");
+      const perR = gift.cost * selectedGiftMult, totalCost = perR * receivers.length;
+      try {
+        await runTransaction(db, async (tx) => {
+          const sRef = doc(db, "users", currentUser.uid), sSnap = await tx.get(sRef);
+          const sCoins = Number(sSnap.data()?.coins ?? 0);
+          if (sCoins < totalCost) throw new Error("পর্যাপ্ত Coins নেই।");
+          const rSnaps = await Promise.all(receivers.map((uid) => tx.get(doc(db, "users", uid))));
+          const nextCoins = sCoins - totalCost, nextExp = Number(sSnap.data()?.vipExp ?? 0) + totalCost;
+          tx.update(sRef, { coins: nextCoins, vipExp: nextExp });
+          writeLedgerTx(tx, currentUser.uid, { type: "gift_sent", wallet: "coins", delta: -totalCost, balanceAfter: nextCoins, vipExpDelta: totalCost, note: `${gift.name} x${selectedGiftMult} → ${receivers.length}` });
+          rSnaps.forEach((snap, i) => {
+            if (snap.exists()) {
+              const nextPts = Number(snap.data().hostPoints ?? 0) + perR;
+              tx.update(doc(db, "users", receivers[i]), { hostPoints: nextPts });
+              writeLedgerTx(tx, receivers[i], { type: "gift_recv", wallet: "hostPoints", delta: perR, balanceAfter: nextPts, note: `From ${currentUser.uid.slice(0, 6)} (${gift.name} x${selectedGiftMult})` });
+            }
+          });
+        });
+        setMsg(`Sent ${gift.name} x${selectedGiftMult} (${totalCost.toLocaleString()} coins).`);
+        renderGiftCatalog();
+      } catch (e) { setMsg(e.message); }
+    }
+
+    // Auth Listener
+    onAuthStateChanged(auth, (user) => {
+      [unsubUser, unsubFollowing, unsubLedger, unsubWithdraws, unsubRecharges].forEach((u) => u && u());
+      if (viewerHeartbeatTimer) clearInterval(viewerHeartbeatTimer);
+      if (trackedViewerRoomId && trackedViewerUid) removeViewerPresence(trackedViewerRoomId, trackedViewerUid);
+      currentUser = user;
+      if (!user) { document.getElementById("authGateModal").classList.add("open"); return; }
+      document.getElementById("authGateModal").classList.remove("open");
+      document.getElementById("myUidLabel").textContent = `UID: ${user.uid}`;
+      subscribeActiveRoom("main-room");
+      subscribeRoomsLobby();
+
+      unsubUser = onSnapshot(doc(db, "users", user.uid), (s) => {
+        const d = s.exists() ? s.data() : {};
+        document.getElementById("myPhoneLabel").textContent = `Phone: ${d.phone || "-"}`;
+        document.getElementById("coinsVal").textContent = Number(d.coins ?? 0).toLocaleString();
+        document.getElementById("hostPointsVal").textContent = Number(d.hostPoints ?? 0).toLocaleString();
+        myPhotoUrl = d.photoURL || d.faceSnapshot || "";
+        seatProfiles[user.uid] = myPhotoUrl;
+        applyAvatarToElement(document.getElementById("myAvatarImg"), document.getElementById("myAvatarFallback"), myPhotoUrl);
+        applyAvatarToElement(document.getElementById("giftSheetAvatar"), null, myPhotoUrl);
+        withdrawPassHashSaved = d.withdrawPassHash || "";
+        userTaskClaims = d.taskClaims || {};
+        isFaceVerified = Boolean(d.faceVerified);
+        renderVipUI(d.vipExp ?? 0);
+        refreshTaskButtonsUI();
+        renderSeats();
+        if (!isFaceVerified) openFaceGate(); else closeFaceGate();
+      }, (err) => setMsg(`Profile error: ${err.code || err.message}`));
+
+      unsubRecharges = onSnapshot(query(collection(db, "rechargeRequests"), where("uid", "==", user.uid), where("status", "==", "approved")), (snap) => {
+        approvedRechargeCount = snap.size;
+      }, () => {});
+
+      unsubWithdraws = onSnapshot(query(collection(db, "withdrawRequests"), where("uid", "==", user.uid), orderBy("createdAt", "desc"), limit(10)), (snap) => {
+        document.getElementById("withdrawNoticeBox").innerHTML = snap.docs.map((d) => {
+          const x = d.data();
+          return `<div class="chat-item"><strong>${esc(x.method)}</strong> • ${Number(x.points || 0).toLocaleString()} pts • <span class="badge">${esc(x.status)}</span></div>`;
+        }).join("");
+      }, () => {});
+
+      unsubFollowing = onSnapshot(collection(db, "users", user.uid, "following"), (snap) => {
+        followingSet = new Set(snap.docs.filter((d) => d.data().active).map((d) => d.id));
+        const arr = Array.from(followingSet);
+        document.getElementById("followingCountBadge").textContent = String(arr.length);
+        const listEl = document.getElementById("followingList");
+        listEl.innerHTML = arr.length ? arr.map((uid) => `<div class="row seat-board">
+          <span style="font-size:12px;">${esc(uid)}</span>
+          <div class="row" style="gap:5px;">
+            <button type="button" class="btn btn-soft visit-room-btn" data-uid="${esc(uid)}">Room</button>
+            <button type="button" class="btn btn-danger unfollow-btn" data-uid="${esc(uid)}">Unfollow</button>
+          </div>
+        </div>`).join("") : `<span class="muted">Not following anyone yet.</span>`;
+        listEl.querySelectorAll(".visit-room-btn").forEach((b) => (b.onclick = () => { subscribeActiveRoom(`room_${b.dataset.uid}`); openView("homeView"); }));
+        listEl.querySelectorAll(".unfollow-btn").forEach((b) => (b.onclick = () => toggleFollow(b.dataset.uid)));
+        renderSeats();
+      }, () => {});
+
+      unsubLedger = onSnapshot(query(collection(db, "coinLedger"), where("uid", "==", user.uid), orderBy("createdAt", "desc"), limit(30)), (snap) => {
+        let totalIn = 0, totalOut = 0;
+        const rows = snap.docs.map((d) => {
+          const x = d.data(), delta = Number(x.delta || 0);
+          if (delta >= 0) totalIn += delta; else totalOut += Math.abs(delta);
+          return `<div class="chat-item">
+            <div class="chat-meta"><strong>${esc(x.type)}</strong><span style="color:${delta >= 0 ? "#166534" : "#991b1b"};font-weight:800;">${delta >= 0 ? "+" : ""}${delta.toLocaleString()} ${x.wallet === "hostPoints" ? "pts" : "coins"}</span></div>
+            <div class="row" style="font-size:12px;"><span class="muted">${esc(x.note || "")}</span><span class="muted">Bal: ${Number(x.balanceAfter ?? 0).toLocaleString()}</span></div>
+          </div>`;
+        });
+        document.getElementById("ledgerCountBadge").textContent = String(snap.size);
+        document.getElementById("ledgerTotalIn").textContent = totalIn.toLocaleString();
+        document.getElementById("ledgerTotalOut").textContent = totalOut.toLocaleString();
+        document.getElementById("coinLedgerList").innerHTML = rows.join("") || `<p class="muted" style="margin:0;">No coin transactions yet.</p>`;
+      }, () => {});
+    });
+  </script>
+</body>
+</html>
