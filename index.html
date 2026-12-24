@@ -348,21 +348,40 @@
     <section id="tasksView" class="view">
       <div class="card">
         <div class="row" style="margin-bottom:8px;">
-          <h3 style="margin:0;">24h Tasks</h3>
+          <h3 style="margin:0;">24h Tasks (কাজ শেষে Claim)</h3>
           <span class="badge">Once / 24h</span>
         </div>
         <div style="display:flex;flex-direction:column;gap:8px;">
           <div class="row seat-board">
-            <div><strong>Daily Check-in</strong><div class="muted">+500 coins</div></div>
+            <div><strong>Daily Check-in</strong><div class="muted">+500 coins • সরাসরি</div></div>
             <button type="button" class="btn btn-primary" data-task="daily_checkin" data-wallet="coins" data-amount="500">Claim (24h)</button>
           </div>
           <div class="row seat-board">
-            <div><strong>Room Host Bonus</strong><div class="muted">+1,000 pts</div></div>
+            <div><strong>Room Host Bonus</strong><div class="muted">+1,000 pts • Seat 1 (Host) এ বসুন</div></div>
             <button type="button" class="btn btn-primary" data-task="host_bonus_24h" data-wallet="hostPoints" data-amount="1000">Claim (24h)</button>
           </div>
           <div class="row seat-board">
-            <div><strong>Social Share Task</strong><div class="muted">+750 coins</div></div>
-            <button type="button" class="btn btn-primary" data-task="social_share_24h" data-wallet="coins" data-amount="750">Claim (24h)</button>
+            <div><strong>Voice Seat Warmup</strong><div class="muted">+300 coins • যেকোনো সিটে বসুন</div></div>
+            <button type="button" class="btn btn-primary" data-task="voice_warmup_24h" data-wallet="coins" data-amount="300">Claim (24h)</button>
+          </div>
+          <div class="row seat-board">
+            <div><strong>Social Share Task</strong><div class="muted">+750 coins • Share চাপুন তারপর Claim</div></div>
+            <div class="row" style="gap:6px;">
+              <button type="button" class="btn btn-soft" data-share-task="social_share_24h">Share</button>
+              <button type="button" class="btn btn-primary" data-task="social_share_24h" data-wallet="coins" data-amount="750">Claim (24h)</button>
+            </div>
+          </div>
+          <div class="row seat-board">
+            <div><strong>Gift Sender Boost</strong><div class="muted">+600 coins • অন্তত ১টি গিফট পাঠান</div></div>
+            <button type="button" class="btn btn-primary" data-task="gift_boost_24h" data-wallet="coins" data-amount="600">Claim (24h)</button>
+          </div>
+          <div class="row seat-board">
+            <div><strong>Room Chat Streak</strong><div class="muted">+400 coins • অন্তত ১টি চ্যাট মেসেজ দিন</div></div>
+            <button type="button" class="btn btn-primary" data-task="chat_streak_24h" data-wallet="coins" data-amount="400">Claim (24h)</button>
+          </div>
+          <div class="row seat-board">
+            <div><strong>VIP Loyalty Check</strong><div class="muted">+800 pts • 5,000+ VIP EXP লাগবে</div></div>
+            <button type="button" class="btn btn-primary" data-task="vip_loyalty_24h" data-wallet="hostPoints" data-amount="800">Claim (24h)</button>
           </div>
         </div>
       </div>
@@ -656,6 +675,10 @@
     let isFaceVerified = false;
     let withdrawPassHashSaved = "";
     let userTaskClaims = {};
+    let userVipExp = 0;
+    let userChatCount = 0;
+    let userSentGiftCount = 0;
+    let sharedTasksSession = new Set();
     let approvedRechargeCount = 0;
     let selectedPack = { coins: 70000, bdt: 120 };
     let selectedReceiverUid = "";
@@ -954,6 +977,7 @@
         document.getElementById("roomTitleDisplay").textContent = d.title || "Friend Party Room";
         document.getElementById("roomThemeBadge").textContent = d.theme || "Voice Party";
         renderSeats();
+        refreshTaskButtonsUI();
         const updated = await syncSeatProfiles(seatsState);
         if (updated) renderSeats();
       }, (err) => setMsg(`Room sync error: ${err.code || err.message}`));
@@ -962,12 +986,14 @@
         query(collection(db, "roomMessages"), where("roomId", "==", activeRoomId), orderBy("createdAt", "desc"), limit(30)),
         (snap) => {
           const docs = snap.docs.map((d) => d.data()).reverse();
+          userChatCount = currentUser ? docs.filter((m) => m.uid === currentUser.uid).length : 0;
           document.getElementById("miniChatFeed").innerHTML = docs.slice(-5).map((m) =>
             `<div style="color:#f8fafc;"><strong>${esc((m.uid || "").slice(0, 6))}:</strong> ${esc(m.text)}</div>`
           ).join("") || `<span class="muted" style="color:#cbd5e1;">Live room feed...</span>`;
           document.getElementById("roomChatBox").innerHTML = docs.map((m) =>
             `<div class="chat-item"><div class="chat-meta"><strong>${esc(m.uid)}</strong></div><div>${esc(m.text)}</div></div>`
           ).join("");
+          refreshTaskButtonsUI();
         },
         () => {}
       );
@@ -1104,17 +1130,61 @@
       await addDoc(collection(db, "roomMessages"), { roomId: activeRoomId, uid: currentUser.uid, text, createdAt: serverTimestamp() });
     };
 
-    // 24h Tasks
+    // 24h Work-Verified Tasks
     function formatHMS(ms) {
       const t = Math.ceil(ms / 1000);
       return `${String(Math.floor(t / 3600)).padStart(2, "0")}:${String(Math.floor((t % 3600) / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
     }
+    function isUserOnAnySeat() {
+      return Boolean(currentUser && Array.isArray(seatsState) && seatsState.includes(currentUser.uid));
+    }
+    function isUserHostSeat() {
+      return Boolean(currentUser && Array.isArray(seatsState) && seatsState[0] === currentUser.uid);
+    }
+    function checkTaskRequirement(taskId) {
+      switch (taskId) {
+        case "daily_checkin":
+          return { ok: true };
+        case "host_bonus_24h":
+          return isUserHostSeat() ? { ok: true } : { ok: false, reason: "আগে Seat 1 (Host)-এ বসুন।" };
+        case "voice_warmup_24h":
+          return isUserOnAnySeat() ? { ok: true } : { ok: false, reason: "আগে রুমে যেকোনো সিটে বসুন।" };
+        case "social_share_24h":
+          return sharedTasksSession.has("social_share_24h") ? { ok: true } : { ok: false, reason: "আগে Share বাটন চেপে লিংক শেয়ার/কপি করুন।" };
+        case "gift_boost_24h":
+          return userSentGiftCount > 0 ? { ok: true } : { ok: false, reason: "আগে রুমে অন্তত ১টি গিফট পাঠান।" };
+        case "chat_streak_24h":
+          return userChatCount > 0 ? { ok: true } : { ok: false, reason: "আগে Room Chat-এ অন্তত ১টি মেসেজ দিন।" };
+        case "vip_loyalty_24h":
+          return userVipExp >= 5000 ? { ok: true } : { ok: false, reason: "এই টাস্কের জন্য অন্তত 5,000 VIP EXP লাগবে।" };
+        default:
+          return { ok: false, reason: "Task requirement not met." };
+      }
+    }
+    document.querySelectorAll("[data-share-task]").forEach((shareBtn) => {
+      shareBtn.onclick = async () => {
+        const taskId = shareBtn.dataset.shareTask;
+        try {
+          if (navigator.share) await navigator.share({ title: "Friend Party Room", url: location.href });
+          else if (navigator.clipboard) await navigator.clipboard.writeText(location.href);
+          sharedTasksSession.add(taskId);
+          setMsg("শেয়ার সম্পন্ন হয়েছে! এখন Claim চাপুন।");
+          refreshTaskButtonsUI();
+        } catch {
+          setMsg("শেয়ার বাতিল হয়েছে।");
+        }
+      };
+    });
     function refreshTaskButtonsUI() {
       document.querySelectorAll("[data-task]").forEach((btn) => {
-        const last = Number(userTaskClaims?.[btn.dataset.task] || 0);
+        const taskId = btn.dataset.task;
+        const last = Number(userTaskClaims?.[taskId] || 0);
         const rem = last ? Math.max(0, last + TASK_COOLDOWN_MS - Date.now()) : 0;
-        btn.disabled = rem > 0;
-        btn.textContent = rem > 0 ? `Wait ${formatHMS(rem)}` : (btn.dataset.defaultText || "Claim (24h)");
+        const req = checkTaskRequirement(taskId);
+        btn.disabled = rem > 0 || !req.ok;
+        if (rem > 0) btn.textContent = `Wait ${formatHMS(rem)}`;
+        else if (!req.ok) btn.textContent = "Do Task";
+        else btn.textContent = btn.dataset.defaultText || "Claim (24h)";
       });
     }
     document.querySelectorAll("[data-task]").forEach((btn) => {
@@ -1123,6 +1193,8 @@
         if (!currentUser) return;
         if (!isFaceVerified) return openFaceGate();
         const taskId = btn.dataset.task, wallet = btn.dataset.wallet, amount = Number(btn.dataset.amount);
+        const req = checkTaskRequirement(taskId);
+        if (!req.ok) return setMsg(req.reason);
         const uRef = doc(db, "users", currentUser.uid);
         try {
           await runTransaction(db, async (tx) => {
@@ -1288,8 +1360,9 @@
         applyAvatarToElement(document.getElementById("giftSheetAvatar"), null, myPhotoUrl);
         withdrawPassHashSaved = d.withdrawPassHash || "";
         userTaskClaims = d.taskClaims || {};
+        userVipExp = Number(d.vipExp ?? 0);
         isFaceVerified = Boolean(d.faceVerified);
-        renderVipUI(d.vipExp ?? 0);
+        renderVipUI(userVipExp);
         refreshTaskButtonsUI();
         renderSeats();
         if (!isFaceVerified) openFaceGate(); else closeFaceGate();
@@ -1324,19 +1397,22 @@
       }, () => {});
 
       unsubLedger = onSnapshot(query(collection(db, "coinLedger"), where("uid", "==", user.uid), orderBy("createdAt", "desc"), limit(30)), (snap) => {
-        let totalIn = 0, totalOut = 0;
+        let totalIn = 0, totalOut = 0, sentGifts = 0;
         const rows = snap.docs.map((d) => {
           const x = d.data(), delta = Number(x.delta || 0);
+          if (x.type === "gift_sent") sentGifts++;
           if (delta >= 0) totalIn += delta; else totalOut += Math.abs(delta);
           return `<div class="chat-item">
             <div class="chat-meta"><strong>${esc(x.type)}</strong><span style="color:${delta >= 0 ? "#166534" : "#991b1b"};font-weight:800;">${delta >= 0 ? "+" : ""}${delta.toLocaleString()} ${x.wallet === "hostPoints" ? "pts" : "coins"}</span></div>
             <div class="row" style="font-size:12px;"><span class="muted">${esc(x.note || "")}</span><span class="muted">Bal: ${Number(x.balanceAfter ?? 0).toLocaleString()}</span></div>
           </div>`;
         });
+        userSentGiftCount = sentGifts;
         document.getElementById("ledgerCountBadge").textContent = String(snap.size);
         document.getElementById("ledgerTotalIn").textContent = totalIn.toLocaleString();
         document.getElementById("ledgerTotalOut").textContent = totalOut.toLocaleString();
         document.getElementById("coinLedgerList").innerHTML = rows.join("") || `<p class="muted" style="margin:0;">No coin transactions yet.</p>`;
+        refreshTaskButtonsUI();
       }, () => {});
     });
   </script>
