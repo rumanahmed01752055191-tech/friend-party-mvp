@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1" />
-  <title>Friend Party MVP</title>
+  <title>Friend Party + Drama MVP</title>
   <style>
     :root {
       --bg: #0b1020;
@@ -12,6 +12,7 @@
       --muted: #6b7280;
       --border: #e5e7eb;
       --primary: #7c3aed;
+      --accent: #ff2e63;
       --green: #16a34a;
       --danger: #dc2626;
     }
@@ -52,13 +53,37 @@
     }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
     .btn-green { background: var(--green); color: #fff; width: 100%; padding: 10px; font-size: 13px; }
     .btn-soft { background: #f3f4f6; color: #111827; border: 1px solid var(--border); }
     .btn-danger { background: #fee2e2; color: var(--danger); }
-    input, select {
+    input, select, textarea {
       width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid #d1d5db;
       font-size: 13px; margin-top: 8px; background: #fff; color: #111827;
     }
+
+    /* Drama Tab Styles */
+    .drama-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 8px; }
+    .drama-card {
+      background: #141622; color: #fff; border-radius: 14px; overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.12); cursor: pointer;
+    }
+    .drama-thumb {
+      height: 120px; display: flex; align-items: center; justify-content: center;
+      font-size: 32px; background: linear-gradient(135deg, #be185d, #312e81);
+    }
+    .drama-body { padding: 10px; }
+    .drama-player-box {
+      background: #090b12; border-radius: 16px; overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.14); margin-bottom: 12px;
+    }
+    .drama-player-box video { width: 100%; max-height: 420px; display: block; background: #000; }
+    .ep-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .ep-chip {
+      padding: 6px 10px; border-radius: 8px; border: 1px solid #d1d5db;
+      background: #f9fafb; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .ep-chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 
     /* Avatars */
     .avatar-img {
@@ -171,16 +196,16 @@
     .view.active { display: block; }
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; background: #0f172a;
-      border-top: 1px solid rgba(255,255,255,0.12); display: grid; grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid rgba(255,255,255,0.12); display: grid; grid-template-columns: repeat(5, 1fr);
       padding: 6px; z-index: 40;
     }
     .nav-btn {
       background: none; border: none; color: #94a3b8; font-weight: 700;
-      font-size: 12px; padding: 8px 4px; border-radius: 10px; cursor: pointer;
+      font-size: 11px; padding: 8px 2px; border-radius: 10px; cursor: pointer;
     }
     .nav-btn.active { background: rgba(124,58,237,0.28); color: #fff; }
 
-    /* Modals (Auth & Face Gate) */
+    /* Modals */
     .face-gate {
       position: fixed; inset: 0; background: rgba(2, 6, 23, 0.92);
       z-index: 999; display: none; align-items: center; justify-content: center; padding: 14px;
@@ -344,6 +369,39 @@
       </div>
     </section>
 
+    <!-- DRAMA VIEW -->
+    <section id="dramaView" class="view">
+      <div class="card" style="background:#0f172a;color:#fff;border-color:rgba(255,255,255,0.12);">
+        <div class="row" style="margin-bottom:8px;">
+          <div>
+            <strong id="dramaActiveTitle">সিরিজ সিলেক্ট করুন</strong>
+            <div class="muted" style="color:#cbd5e1;" id="dramaActiveEpLabel">পর্ব ১–২ ফ্রি • পরের পর্ব আনলকে 500 Coins</div>
+          </div>
+          <span class="badge" id="dramaCoinsBadge">0 Coins</span>
+        </div>
+
+        <div class="drama-player-box">
+          <video id="dramaVideoEl" controls playsinline></video>
+        </div>
+
+        <div id="dramaLockBox" style="display:none;background:rgba(255,46,99,0.15);border:1px solid #ff2e63;border-radius:12px;padding:10px;margin-top:8px;">
+          <div style="font-weight:700;font-size:13px;">🔒 এই পর্বটি লক করা</div>
+          <div class="muted" style="color:#fbcfe8;">দেখতে হলে আপনার Coins থেকে 500 Coins খরচ হবে।</div>
+          <button type="button" class="btn btn-accent" id="unlockDramaEpBtn" style="margin-top:8px;">500 Coins দিয়ে আনলক করুন</button>
+        </div>
+
+        <div class="ep-row" id="dramaEpisodesBar"></div>
+      </div>
+
+      <div class="card">
+        <div class="row">
+          <h3 style="margin:0;">Short Drama Series</h3>
+          <span class="badge">Vertical Feed</span>
+        </div>
+        <div class="drama-grid" id="dramaSeriesGrid"></div>
+      </div>
+    </section>
+
     <!-- TASKS VIEW -->
     <section id="tasksView" class="view">
       <div class="card">
@@ -431,6 +489,18 @@
         </div>
       </div>
 
+      <!-- Admin-only Drama Panel -->
+      <div class="card" id="adminDramaCard" style="display:none;border-color:#7c3aed;">
+        <div class="row">
+          <h3 style="margin:0;">⚙️ Admin: Add Drama Series</h3>
+          <span class="badge">Admin Only</span>
+        </div>
+        <input id="adminDramaTitle" type="text" placeholder="Series Title (e.g. Secret Billionaire)" />
+        <input id="adminDramaGenre" type="text" placeholder="Genre (e.g. Romance / AI)" />
+        <textarea id="adminDramaEpisodesJson" rows="3" placeholder='[{"num":1,"title":"Ep 1","free":true,"url":"https://.../ep1.mp4"},{"num":2,"title":"Ep 2","free":false,"url":"https://.../ep2.mp4"}]'></textarea>
+        <button type="button" class="btn btn-primary" id="saveDramaSeriesBtn" style="margin-top:8px;width:100%;">Publish to Firestore</button>
+      </div>
+
       <div class="vip-card" id="vipLevelCard">
         <div class="row">
           <div>
@@ -500,9 +570,10 @@
     </section>
   </div>
 
-  <!-- BOTTOM NAV -->
+  <!-- BOTTOM NAV (5 Tabs) -->
   <nav class="bottom-nav">
     <button type="button" class="nav-btn active" data-open="homeView">Room</button>
+    <button type="button" class="nav-btn" data-open="dramaView">Drama</button>
     <button type="button" class="nav-btn" data-open="tasksView">Tasks</button>
     <button type="button" class="nav-btn" data-open="storeView">Store</button>
     <button type="button" class="nav-btn" data-open="meView">Me</button>
@@ -578,7 +649,7 @@
         <button type="button" class="gift-tab" data-cat="Exhibition">Exhibition</button>
         <button type="button" class="gift-tab active" data-cat="Lucky">Lucky</button>
         <button type="button" class="gift-tab" data-cat="Classic">Classic</button>
-        <button type="button" class="gift-tab" data-cat="Box">Bo</button>
+        <button type="button" class="gift-tab" data-cat="Box">Box</button>
       </div>
       <div class="gift-promo">
         <span>🪙</span>
@@ -621,11 +692,29 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
+    // আপনার Firebase Auth UID এখানে বসান
+    const ADMIN_UIDS = [];
+
     const WELCOME_VERIFY_COINS = 2000;
     const MIN_WITHDRAW_PTS = 100000;
     const TASK_COOLDOWN_MS = 24 * 60 * 60 * 1000;
     const VIEWER_ACTIVE_WINDOW_MS = 70 * 1000;
+    const DRAMA_UNLOCK_COST = 500;
     const SEAT_EMOJIS = ["🎙️", "🔥", "❤️", "😂", "🎶", "👑"];
+
+    const FALLBACK_DRAMAS = [
+      {
+        id: "demo_1",
+        title: "কোটিপতির গোপন ভালোবাসা",
+        genre: "Romance",
+        icon: "❤️",
+        episodes: [
+          { num: 1, title: "পর্ব ১ (ফ্রি)", free: true, url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" },
+          { num: 2, title: "পর্ব ২ (ফ্রি)", free: true, url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4" },
+          { num: 3, title: "পর্ব ৩ (লক)", free: false, url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4" }
+        ]
+      }
+    ];
 
     const GIFT_ITEMS = [
       { id: "ex_spark", name: "Mini Spark", ico: "✨", cost: 500, cat: "Exhibition" },
@@ -666,6 +755,12 @@
     const VIP_TIERS = buildVipTiers(50);
 
     let currentUser = null;
+    let currentCoins = 0;
+    let unlockedEpisodes = [];
+    let dramaSeriesList = [...FALLBACK_DRAMAS];
+    let activeDrama = FALLBACK_DRAMAS[0];
+    let activeDramaEpIndex = 0;
+
     let activeRoomId = "main-room";
     let seatsState = Array(21).fill(null);
     let seatMeta = {};
@@ -688,7 +783,7 @@
     let giftToAllSeated = false;
 
     let unsubUser = null, unsubRoomDoc = null, unsubRoomMsgs = null, unsubRoomViewers = null, unsubRoomsLobby = null;
-    let unsubFollowing = null, unsubLedger = null, unsubWithdraws = null, unsubRecharges = null;
+    let unsubFollowing = null, unsubLedger = null, unsubWithdraws = null, unsubRecharges = null, unsubDrama = null;
     let viewerHeartbeatTimer = null, trackedViewerRoomId = null, trackedViewerUid = null;
 
     const statusMsg = document.getElementById("statusMsg");
@@ -699,9 +794,128 @@
       document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
       document.getElementById(viewId)?.classList.add("active");
       document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.open === viewId));
+      if (viewId !== "dramaView") document.getElementById("dramaVideoEl")?.pause();
     }
     document.querySelectorAll("[data-open]").forEach((b) => (b.onclick = () => openView(b.dataset.open)));
 
+    // Drama Logic
+    function subscribeDramaSeries() {
+      if (unsubDrama) unsubDrama();
+      unsubDrama = onSnapshot(collection(db, "dramaSeries"), (snap) => {
+        const items = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((d) => Array.isArray(d.episodes) && d.episodes.length);
+        dramaSeriesList = items.length ? items : [...FALLBACK_DRAMAS];
+        if (!activeDrama || !dramaSeriesList.some((d) => d.id === activeDrama.id)) {
+          activeDrama = dramaSeriesList[0];
+          activeDramaEpIndex = 0;
+        }
+        renderDramaGrid();
+        renderDramaPlayer();
+      }, () => {
+        renderDramaGrid();
+        renderDramaPlayer();
+      });
+    }
+
+    function renderDramaGrid() {
+      const grid = document.getElementById("dramaSeriesGrid");
+      grid.innerHTML = dramaSeriesList.map((s) => `
+        <div class="drama-card" data-id="${esc(s.id)}">
+          <div class="drama-thumb">${esc(s.icon || "🎬")}</div>
+          <div class="drama-body">
+            <div style="font-weight:700;font-size:13px;">${esc(s.title)}</div>
+            <div class="muted" style="color:#cbd5e1;">${esc(s.genre || "Drama")} • ${(s.episodes || []).length} পর্ব</div>
+          </div>
+        </div>
+      `).join("");
+      grid.querySelectorAll(".drama-card").forEach((el) => {
+        el.onclick = () => {
+          activeDrama = dramaSeriesList.find((x) => x.id === el.dataset.id) || dramaSeriesList[0];
+          activeDramaEpIndex = 0;
+          renderDramaPlayer();
+        };
+      });
+    }
+
+    function isEpisodeUnlocked(seriesId, ep) {
+      if (ep?.free) return true;
+      return unlockedEpisodes.includes(`${seriesId}_${ep?.num}`);
+    }
+
+    function renderDramaPlayer() {
+      document.getElementById("dramaCoinsBadge").textContent = `${currentCoins.toLocaleString()} Coins`;
+      const series = activeDrama || dramaSeriesList[0];
+      const eps = series?.episodes || [];
+      const ep = eps[activeDramaEpIndex] || eps[0];
+      document.getElementById("dramaActiveTitle").textContent = series?.title || "Drama";
+      document.getElementById("dramaActiveEpLabel").textContent = ep ? `পর্ব ${ep.num}: ${ep.title || ""}` : "কোনো পর্ব নেই";
+
+      const bar = document.getElementById("dramaEpisodesBar");
+      bar.innerHTML = eps.map((e, i) => {
+        const unl = isEpisodeUnlocked(series.id, e);
+        return `<button type="button" class="ep-chip ${i === activeDramaEpIndex ? "active" : ""}" data-i="${i}">${unl ? "" : "🔒 "}Ep ${e.num}</button>`;
+      }).join("");
+      bar.querySelectorAll(".ep-chip").forEach((b) => {
+        b.onclick = () => { activeDramaEpIndex = Number(b.dataset.i); renderDramaPlayer(); };
+      });
+
+      const video = document.getElementById("dramaVideoEl");
+      const lockBox = document.getElementById("dramaLockBox");
+      if (!ep) return;
+      if (isEpisodeUnlocked(series.id, ep)) {
+        lockBox.style.display = "none";
+        if (video.getAttribute("data-src") !== ep.url) {
+          video.src = ep.url;
+          video.setAttribute("data-src", ep.url);
+        }
+      } else {
+        video.pause();
+        lockBox.style.display = "block";
+      }
+    }
+
+    document.getElementById("unlockDramaEpBtn").onclick = async () => {
+      if (!currentUser) return;
+      const series = activeDrama;
+      const ep = series?.episodes?.[activeDramaEpIndex];
+      if (!series || !ep) return;
+      const key = `${series.id}_${ep.num}`;
+      const uRef = doc(db, "users", currentUser.uid);
+      try {
+        await runTransaction(db, async (tx) => {
+          const snap = await tx.get(uRef);
+          const d = snap.exists() ? snap.data() : {};
+          const curCoins = Number(d.coins ?? 0);
+          const list = Array.isArray(d.unlockedEpisodes) ? d.unlockedEpisodes : [];
+          if (list.includes(key)) return;
+          if (curCoins < DRAMA_UNLOCK_COST) throw new Error("পর্যাপ্ত Coins নেই (500 Coins লাগবে)।");
+          const nextCoins = curCoins - DRAMA_UNLOCK_COST;
+          tx.set(uRef, { coins: nextCoins, unlockedEpisodes: [...list, key] }, { merge: true });
+          writeLedgerTx(tx, currentUser.uid, {
+            type: "drama_unlock", wallet: "coins", delta: -DRAMA_UNLOCK_COST,
+            balanceAfter: nextCoins, note: `${series.title} Ep ${ep.num}`
+          });
+        });
+        setMsg("পর্ব আনলক হয়েছে!");
+      } catch (e) { setMsg(e.message); }
+    };
+
+    document.getElementById("saveDramaSeriesBtn").onclick = async () => {
+      if (!currentUser || !ADMIN_UIDS.includes(currentUser.uid)) return;
+      const title = document.getElementById("adminDramaTitle").value.trim();
+      const genre = document.getElementById("adminDramaGenre").value.trim() || "Drama";
+      const rawJson = document.getElementById("adminDramaEpisodesJson").value.trim();
+      if (!title || !rawJson) return setMsg("Title এবং Episodes JSON দিন।");
+      try {
+        const episodes = JSON.parse(rawJson);
+        if (!Array.isArray(episodes) || !episodes.length) throw new Error("Episodes array দিন।");
+        await addDoc(collection(db, "dramaSeries"), { title, genre, icon: "🎬", episodes, createdAt: serverTimestamp() });
+        document.getElementById("adminDramaTitle").value = "";
+        document.getElementById("adminDramaEpisodesJson").value = "";
+        setMsg("নতুন Drama Series পাবলিশ হয়েছে।");
+      } catch (e) { setMsg(`JSON Error: ${e.message}`); }
+    };
+
+    // Helpers
     function normalizeBdPhone(raw) {
       const d = String(raw || "").replace(/\D/g, "");
       if (d.startsWith("880") && d.length === 13) return d;
@@ -804,7 +1018,7 @@
           const cred = await createUserWithEmailAndPassword(auth, email, pass);
           const wHash = await sha256Hex(wPass);
           await setDoc(doc(db, "users", cred.user.uid), {
-            phone: phone13, coins: 0, hostPoints: 0, vipExp: 0,
+            phone: phone13, coins: 0, hostPoints: 0, vipExp: 0, unlockedEpisodes: [],
             faceVerified: false, welcomeBonusClaimed: false,
             withdrawPassHash: wHash, taskClaims: {}, createdAt: serverTimestamp()
           }, { merge: true });
@@ -1135,30 +1349,18 @@
       const t = Math.ceil(ms / 1000);
       return `${String(Math.floor(t / 3600)).padStart(2, "0")}:${String(Math.floor((t % 3600) / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
     }
-    function isUserOnAnySeat() {
-      return Boolean(currentUser && Array.isArray(seatsState) && seatsState.includes(currentUser.uid));
-    }
-    function isUserHostSeat() {
-      return Boolean(currentUser && Array.isArray(seatsState) && seatsState[0] === currentUser.uid);
-    }
+    function isUserOnAnySeat() { return Boolean(currentUser && Array.isArray(seatsState) && seatsState.includes(currentUser.uid)); }
+    function isUserHostSeat() { return Boolean(currentUser && Array.isArray(seatsState) && seatsState[0] === currentUser.uid); }
     function checkTaskRequirement(taskId) {
       switch (taskId) {
-        case "daily_checkin":
-          return { ok: true };
-        case "host_bonus_24h":
-          return isUserHostSeat() ? { ok: true } : { ok: false, reason: "আগে Seat 1 (Host)-এ বসুন।" };
-        case "voice_warmup_24h":
-          return isUserOnAnySeat() ? { ok: true } : { ok: false, reason: "আগে রুমে যেকোনো সিটে বসুন।" };
-        case "social_share_24h":
-          return sharedTasksSession.has("social_share_24h") ? { ok: true } : { ok: false, reason: "আগে Share বাটন চেপে লিংক শেয়ার/কপি করুন।" };
-        case "gift_boost_24h":
-          return userSentGiftCount > 0 ? { ok: true } : { ok: false, reason: "আগে রুমে অন্তত ১টি গিফট পাঠান।" };
-        case "chat_streak_24h":
-          return userChatCount > 0 ? { ok: true } : { ok: false, reason: "আগে Room Chat-এ অন্তত ১টি মেসেজ দিন।" };
-        case "vip_loyalty_24h":
-          return userVipExp >= 5000 ? { ok: true } : { ok: false, reason: "এই টাস্কের জন্য অন্তত 5,000 VIP EXP লাগবে।" };
-        default:
-          return { ok: false, reason: "Task requirement not met." };
+        case "daily_checkin": return { ok: true };
+        case "host_bonus_24h": return isUserHostSeat() ? { ok: true } : { ok: false, reason: "আগে Seat 1 (Host)-এ বসুন।" };
+        case "voice_warmup_24h": return isUserOnAnySeat() ? { ok: true } : { ok: false, reason: "আগে রুমে যেকোনো সিটে বসুন।" };
+        case "social_share_24h": return sharedTasksSession.has("social_share_24h") ? { ok: true } : { ok: false, reason: "আগে Share বাটন চেপে লিংক শেয়ার/কপি করুন।" };
+        case "gift_boost_24h": return userSentGiftCount > 0 ? { ok: true } : { ok: false, reason: "আগে রুমে অন্তত ১টি গিফট পাঠান।" };
+        case "chat_streak_24h": return userChatCount > 0 ? { ok: true } : { ok: false, reason: "আগে Room Chat-এ অন্তত ১টি মেসেজ দিন।" };
+        case "vip_loyalty_24h": return userVipExp >= 5000 ? { ok: true } : { ok: false, reason: "এই টাস্কের জন্য অন্তত 5,000 VIP EXP লাগবে।" };
+        default: return { ok: false, reason: "Task requirement not met." };
       }
     }
     document.querySelectorAll("[data-share-task]").forEach((shareBtn) => {
@@ -1170,9 +1372,7 @@
           sharedTasksSession.add(taskId);
           setMsg("শেয়ার সম্পন্ন হয়েছে! এখন Claim চাপুন।");
           refreshTaskButtonsUI();
-        } catch {
-          setMsg("শেয়ার বাতিল হয়েছে।");
-        }
+        } catch { setMsg("শেয়ার বাতিল হয়েছে।"); }
       };
     });
     function refreshTaskButtonsUI() {
@@ -1279,8 +1479,7 @@
     }));
     function fmtCost(c) { return c >= 1000 ? `${(c / 1000).toFixed(c % 1000 ? 1 : 0)}k` : String(c); }
     function renderGiftCatalog() {
-      const coinsNow = Number(String(document.getElementById("coinsVal")?.textContent || "0").replace(/[^\d.-]/g, "")) || 0;
-      document.getElementById("giftSheetCoins").textContent = `${coinsNow.toLocaleString()} ▸`;
+      document.getElementById("giftSheetCoins").textContent = `${currentCoins.toLocaleString()} ▸`;
       const list = GIFT_ITEMS.filter((g) => g.cat === activeGiftCat).sort((a, b) => a.cost - b.cost);
       const activeGift = list.find((g) => g.id === selectedGiftId) || list[0];
       if (activeGift) selectedGiftId = activeGift.id;
@@ -1339,20 +1538,24 @@
 
     // Auth Listener
     onAuthStateChanged(auth, (user) => {
-      [unsubUser, unsubFollowing, unsubLedger, unsubWithdraws, unsubRecharges].forEach((u) => u && u());
+      [unsubUser, unsubFollowing, unsubLedger, unsubWithdraws, unsubRecharges, unsubDrama].forEach((u) => u && u());
       if (viewerHeartbeatTimer) clearInterval(viewerHeartbeatTimer);
       if (trackedViewerRoomId && trackedViewerUid) removeViewerPresence(trackedViewerRoomId, trackedViewerUid);
       currentUser = user;
       if (!user) { document.getElementById("authGateModal").classList.add("open"); return; }
       document.getElementById("authGateModal").classList.remove("open");
       document.getElementById("myUidLabel").textContent = `UID: ${user.uid}`;
+      document.getElementById("adminDramaCard").style.display = ADMIN_UIDS.includes(user.uid) ? "block" : "none";
       subscribeActiveRoom("main-room");
       subscribeRoomsLobby();
+      subscribeDramaSeries();
 
       unsubUser = onSnapshot(doc(db, "users", user.uid), (s) => {
         const d = s.exists() ? s.data() : {};
+        currentCoins = Number(d.coins ?? 0);
+        unlockedEpisodes = Array.isArray(d.unlockedEpisodes) ? d.unlockedEpisodes : [];
         document.getElementById("myPhoneLabel").textContent = `Phone: ${d.phone || "-"}`;
-        document.getElementById("coinsVal").textContent = Number(d.coins ?? 0).toLocaleString();
+        document.getElementById("coinsVal").textContent = currentCoins.toLocaleString();
         document.getElementById("hostPointsVal").textContent = Number(d.hostPoints ?? 0).toLocaleString();
         myPhotoUrl = d.photoURL || d.faceSnapshot || "";
         seatProfiles[user.uid] = myPhotoUrl;
@@ -1363,6 +1566,7 @@
         userVipExp = Number(d.vipExp ?? 0);
         isFaceVerified = Boolean(d.faceVerified);
         renderVipUI(userVipExp);
+        renderDramaPlayer();
         refreshTaskButtonsUI();
         renderSeats();
         if (!isFaceVerified) openFaceGate(); else closeFaceGate();
