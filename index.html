@@ -4,6 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1" />
   <title>Friend Party + WinDrama</title>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3058936356119205"
+       crossorigin="anonymous"></script>
   <style>
     :root {
       --bg: #0b1020; --card: #ffffff; --text: #111827; --muted: #6b7280;
@@ -49,6 +51,11 @@
     .drama-card { background: #141622; color: #fff; border-radius: 14px; overflow: hidden; border: 1px solid rgba(255,255,255,0.12); cursor: pointer; }
     .drama-thumb { height: 105px; display: flex; align-items: center; justify-content: center; font-size: 30px; background: linear-gradient(135deg, #be185d, #312e81); }
     .drama-body { padding: 10px; }
+
+    .drama-ad-hud { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; padding: 8px 10px; border-radius: 12px; background: rgba(15,23,42,0.85); color: #f8fafc; font-size: 12px; border: 1px solid rgba(255,255,255,0.12); }
+    .drama-break-modal { position: fixed; inset: 0; background: rgba(2,6,23,0.92); z-index: 1350; display: none; align-items: center; justify-content: center; padding: 16px; }
+    .drama-break-modal.open { display: flex; }
+    .drama-break-card { width: 100%; max-width: 420px; background: #0f172a; color: #fff; border-radius: 18px; padding: 16px; border: 1px solid rgba(255,255,255,0.16); }
 
     /* Room & Seats */
     .avatar-img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 2px solid #7c3aed; background: #1e293b; }
@@ -240,7 +247,11 @@
             <button type="button" class="btn btn-accent" id="unlockDramaEpBtn">Unlock (500 Coins)</button>
           </div>
         </div>
-        <div class="row" style="margin-bottom:6px;">
+        <div class="drama-ad-hud" id="dramaRewardHud">
+          <span id="dramaAdProgressText">Ads: 0/7 • Reward: +3 pts</span>
+          <span class="badge" id="dramaRewardStatusBadge">Pending</span>
+        </div>
+        <div class="row" style="margin:8px 0 6px;">
           <span class="badge" id="dramaCoinsBadge">0 Coins</span>
           <span class="muted" style="color:#cbd5e1;" id="dramaCatalogCount">60 Episodes Ready</span>
         </div>
@@ -361,7 +372,24 @@
         <input id="withdrawPoints" type="number" placeholder="Points (min 100000)" min="100000" step="10000" />
         <input id="withdrawPassInput" type="password" placeholder="Separate Withdraw Password" />
         <button type="button" class="btn btn-green" id="submitWithdrawBtn" style="margin-top:10px;">Request Withdraw</button>
-        <div id="withdrawNoticeBox" style="margin-top:10px;display:flex;flex-direction:column;gap:6px;"></div>
+      </div>
+
+      <!-- SEPARATE DEPOSIT HISTORY -->
+      <div class="card" id="myDepositHistoryCard">
+        <div class="row" style="margin-bottom:8px;">
+          <h3 style="margin:0;">Deposit History</h3>
+          <span class="badge" id="myDepositCountBadge">0</span>
+        </div>
+        <div id="myDepositHistoryList" style="display:flex;flex-direction:column;gap:6px;"></div>
+      </div>
+
+      <!-- SEPARATE WITHDRAW HISTORY -->
+      <div class="card" id="myWithdrawHistoryCard">
+        <div class="row" style="margin-bottom:8px;">
+          <h3 style="margin:0;">Withdraw History</h3>
+          <span class="badge" id="myWithdrawCountBadge">0</span>
+        </div>
+        <div id="myWithdrawHistoryList" style="display:flex;flex-direction:column;gap:6px;"></div>
       </div>
 
       <div class="card">
@@ -387,6 +415,24 @@
     <button type="button" class="nav-btn" data-open="storeView">Store</button>
     <button type="button" class="nav-btn" data-open="meView">Me</button>
   </nav>
+
+  <!-- DRAMA AD BREAK MODAL (AdSense Slot + 7 Breaks -> +3 pts) -->
+  <div id="dramaBreakModal" class="drama-break-modal">
+    <div class="drama-break-card">
+      <div class="row" style="margin-bottom:8px;">
+        <strong id="dramaBreakTitle">Ad Break 1 / 7</strong>
+        <span class="badge" id="dramaBreakTimer">4s</span>
+      </div>
+      <div style="min-height:180px;border-radius:14px;background:#1e293b;display:flex;align-items:center;justify-content:center;padding:12px;overflow:hidden;">
+        <ins class="adsbygoogle"
+             style="display:block;width:100%;min-height:160px;"
+             data-ad-client="ca-pub-3058936356119205"
+             data-ad-slot="3333333333"
+             data-ad-format="rectangle"></ins>
+      </div>
+      <button type="button" class="btn btn-primary" id="dramaBreakContinueBtn" style="width:100%;margin-top:12px;" disabled>অপেক্ষা করুন (4s)</button>
+    </div>
+  </div>
 
   <!-- SEAT LONG-PRESS ACTION SHEET -->
   <div id="seatActionBackdrop" class="seat-sheet-backdrop" onclick="closeSeatActionSheet()">
@@ -476,25 +522,17 @@
     let adminFinanceFilter = "pending", tickerEnabled = true;
 
     const WELCOME_VERIFY_COINS = 2000, MIN_WITHDRAW_PTS = 100000, TASK_WORK_DURATION_MS = 60 * 60 * 1000, VIEWER_ACTIVE_WINDOW_MS = 70 * 1000, DRAMA_UNLOCK_COST = 500;
+    const DRAMA_EPISODE_REWARD_PTS = 3;
+    const DRAMA_AD_BREAK_POINTS = [15, 33, 51, 69, 87, 105, 118];
     const DEFAULT_VIDEO_BASE_URL = "";
 
-    const SEAT_ACTION_EMOJIS = [
-      "🧸", "🦄", "🐼", "🦊", "🐸", "👻",
-      "🤖", "👾", "🤡", "🥳", "🤩", "🪄",
-      "🎈", "🎉", "🛸", "🐲", "🦋", "🌈"
-    ];
-
+    const SEAT_ACTION_EMOJIS = ["🧸", "🦄", "🐼", "🦊", "🐸", "👻", "🤖", "👾", "🤡", "🥳", "🤩", "🪄", "🎈", "🎉", "🛸", "🐲", "🦋", "🌈"];
     const TICKER_NAMES = ["সাবিনা", "মাহি", "রাকিব", "তানহা", "নাবিল", "মিম", "সাকিব", "ফারিয়া", "আরিফ", "নিশা", "ইমন", "জারা", "মেহেদি", "রিয়া", "সোহেল", "আঁখি", "রাফি", "নুসরাত"];
     const WITHDRAW_AMOUNTS = [1, 2, 5, 10, 15, 20];
     const RECHARGE_AMOUNTS = [120, 350, 500, 750, 1450];
 
-    function getDhakaDayKey() {
-      return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
-    }
-    function formatHMS(ms) {
-      const sec = Math.max(0, Math.floor(ms / 1000));
-      return `${String(Math.floor(sec / 3600)).padStart(2, "0")}:${String(Math.floor((sec % 3600) / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
-    }
+    function getDhakaDayKey() { return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); }
+    function formatHMS(ms) { const sec = Math.max(0, Math.floor(ms / 1000)); return `${String(Math.floor(sec / 3600)).padStart(2, "0")}:${String(Math.floor((sec % 3600) / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`; }
 
     function buildCatalogEpisodes(seriesKey, count = 6) {
       return Array.from({ length: count }, (_, idx) => {
@@ -535,12 +573,13 @@
     let currentUser = null, myShortId = "", shortIdToUid = {}, uidToShortId = {};
     let currentCoins = 0, unlockedEpisodes = [];
     let dramaSeriesList = [...FALLBACK_DRAMAS], activeDrama = FALLBACK_DRAMAS[0], activeEpIdx = 0;
+    let triggeredBreakIdx = new Set(), breakCountdownTimer = null, epRewardClaimedInSession = false;
     let activeRoomId = "main-room", seatsState = Array(21).fill(null), seatMeta = {};
     let followingSet = new Set(), isFaceVerified = false, withdrawPassHashSaved = "";
     let userVipExp = 0, userChatCount = 0, userSentGiftCount = 0, sharedTasksSession = new Set(), approvedRechargeCount = 0;
     let dailyTaskClaims = {}, dailyTaskWork = {};
     let selectedPack = { coins: 70000, bdt: 120 }, selectedReceiverUid = "", activeGiftCat = "Lucky", selectedGiftId = "lk_token", selectedGiftMult = 1, giftToAllSeated = false;
-    let unsubUser = null, unsubRoomDoc = null, unsubRoomMsgs = null, unsubRoomViewers = null, unsubRoomGifts = null, unsubFollowing = null, unsubLedger = null, unsubWithdraws = null, unsubRecharges = null, unsubDrama = null;
+    let unsubUser = null, unsubRoomDoc = null, unsubRoomMsgs = null, unsubRoomViewers = null, unsubRoomGifts = null, unsubFollowing = null, unsubLedger = null, unsubMyDeposits = null, unsubMyWithdraws = null, unsubDrama = null;
     let unsubAdminRecharges = null, unsubAdminWithdraws = null;
     let viewerHeartbeatTimer = null, seatActionIndex = null, longPressTimer = null, longPressTriggered = false;
 
@@ -549,10 +588,16 @@
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const labelOfUid = (uid) => uidToShortId[uid] || (uid === currentUser?.uid && myShortId ? myShortId : String(uid || "").slice(0, 6));
 
+    function statusBadge(status) {
+      const s = String(status || "pending").toLowerCase();
+      if (s === "approved") return { text: "সফল", bg: "#dcfce7", color: "#166534" };
+      if (s === "rejected") return { text: "Rejected", bg: "#fee2e2", color: "#991b1b" };
+      return { text: "Pending", bg: "#fef3c7", color: "#92400e" };
+    }
+
     // Daily Ticker
     function renderLiveFinanceTicker() {
-      const bar = document.getElementById("liveTickerBar");
-      const track = document.getElementById("liveFinanceTicker");
+      const bar = document.getElementById("liveTickerBar"), track = document.getElementById("liveFinanceTicker");
       if (!bar || !track) return;
       bar.style.display = tickerEnabled ? "block" : "none";
       const dayKey = getDhakaDayKey();
@@ -562,20 +607,14 @@
       for (let i = 0; i < 18; i++) {
         const name = TICKER_NAMES[(seed + i * 3) % TICKER_NAMES.length];
         const idCode = 46457 + (((seed + i * 137) % 45000));
-        if (i % 2 === 0) {
-          const amt = WITHDRAW_AMOUNTS[(seed + i * 5) % WITHDRAW_AMOUNTS.length];
-          items.push(`💸 ${name} $${amt} সফল উত্তোলন (ID ${idCode})`);
-        } else {
-          const amt = RECHARGE_AMOUNTS[(seed + i * 7) % RECHARGE_AMOUNTS.length];
-          items.push(`⚡ ${name} ৳${amt} রিচার্জ সফল (ID ${idCode})`);
-        }
+        if (i % 2 === 0) items.push(`💸 ${name} $${WITHDRAW_AMOUNTS[(seed + i * 5) % WITHDRAW_AMOUNTS.length]} সফল উত্তোলন (ID ${idCode})`);
+        else items.push(`⚡ ${name} ৳${RECHARGE_AMOUNTS[(seed + i * 7) % RECHARGE_AMOUNTS.length]} রিচার্জ সফল (ID ${idCode})`);
       }
       track.innerHTML = items.map((m) => `<span>${esc(m)}</span>`).join("");
     }
     renderLiveFinanceTicker();
 
-    const giftFlyLayer = document.getElementById("giftFlyLayer");
-    const giftLiveBanner = document.getElementById("giftLiveBanner");
+    const giftFlyLayer = document.getElementById("giftFlyLayer"), giftLiveBanner = document.getElementById("giftLiveBanner");
     function spawnFlyingGift(ico, text, count = 1) {
       const burst = Math.min(Number(count || 1), 6);
       for (let i = 0; i < burst; i++) {
@@ -584,14 +623,33 @@
       }
     }
 
+    // Separate User Histories
+    function renderMyDepositHistory(rows) {
+      const listEl = document.getElementById("myDepositHistoryList"), badgeEl = document.getElementById("myDepositCountBadge");
+      if (!listEl) return;
+      const sorted = [...rows].sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
+      if (badgeEl) badgeEl.textContent = String(sorted.length);
+      listEl.innerHTML = sorted.length ? sorted.map((r) => {
+        const st = statusBadge(r.status), reason = r.status === "rejected" && r.rejectReason ? ` • কারণ: ${esc(r.rejectReason)}` : "";
+        return `<div class="chat-item"><div class="chat-meta"><strong>${Number(r.coins || 0).toLocaleString()} Coins (${Number(r.bdt || 0)} BDT)</strong><span class="tag" style="background:${st.bg};color:${st.color};">${esc(st.text)}</span></div><div class="muted">${esc(r.method || "-")} • TrxID: ${esc(r.trxId || "-")}${reason}</div></div>`;
+      }).join("") : `<div class="muted">কোনো ডিপোজিট হিস্ট্রি নেই।</div>`;
+    }
+    function renderMyWithdrawHistory(rows) {
+      const listEl = document.getElementById("myWithdrawHistoryList"), badgeEl = document.getElementById("myWithdrawCountBadge");
+      if (!listEl) return;
+      const sorted = [...rows].sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
+      if (badgeEl) badgeEl.textContent = String(sorted.length);
+      listEl.innerHTML = sorted.length ? sorted.map((w) => {
+        const st = statusBadge(w.status), reason = w.status === "rejected" && w.rejectReason ? ` • কারণ: ${esc(w.rejectReason)}` : "";
+        return `<div class="chat-item"><div class="chat-meta"><strong>${Number(w.points || 0).toLocaleString()} pts</strong><span class="tag" style="background:${st.bg};color:${st.color};">${esc(st.text)}</span></div><div class="muted">${esc(w.method || "-")} • Acc: ${esc(w.account || "-")}${reason}</div></div>`;
+      }).join("") : `<div class="muted">কোনো উত্তোলন হিস্ট্রি নেই।</div>`;
+    }
+
     // Admin Visibility & Finance Listeners
     function refreshAdminPanelVisibility() {
-      const isOwnerAdmin = Boolean(currentUser && currentUser.uid === ADMIN_UID);
-      const visible = isOwnerAdmin && adminUnlockedSession;
-      const dCard = document.getElementById("adminDramaCard");
-      const fCard = document.getElementById("adminFinanceCard");
-      if (dCard) dCard.style.display = visible ? "block" : "none";
-      if (fCard) fCard.style.display = visible ? "block" : "none";
+      const visible = Boolean(currentUser && currentUser.uid === ADMIN_UID && adminUnlockedSession);
+      document.getElementById("adminDramaCard").style.display = visible ? "block" : "none";
+      document.getElementById("adminFinanceCard").style.display = visible ? "block" : "none";
       if (visible) startAdminFinanceListeners();
       else {
         if (unsubAdminRecharges) { unsubAdminRecharges(); unsubAdminRecharges = null; }
@@ -623,8 +681,8 @@
         const rows = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
         const box = document.getElementById("adminRechargeList");
         box.innerHTML = rows.length ? rows.map((r) => {
-          const st = r.status || "pending", isPending = st === "pending";
-          return `<div class="seat-board"><div class="row"><div><strong>ID ${esc(labelOfUid(r.uid))}</strong> • ${Number(r.coins || 0).toLocaleString()} Coins (${Number(r.bdt || 0)} BDT)<div class="muted">${esc(r.method || "")} • TrxID: <strong>${esc(r.trxId || "-")}</strong> • <span class="badge">${esc(st)}</span></div></div><div class="row" style="gap:6px;"><button type="button" class="btn btn-primary adm-dep-approve" data-id="${esc(r.id)}" ${isPending ? "" : "disabled"}>Approve</button><button type="button" class="btn btn-danger adm-dep-reject" data-id="${esc(r.id)}" ${isPending ? "" : "disabled"}>Reject</button></div></div></div>`;
+          const st = r.status || "pending", isPending = st === "pending", badge = statusBadge(st);
+          return `<div class="seat-board"><div class="row"><div><strong>ID ${esc(labelOfUid(r.uid))}</strong> • ${Number(r.coins || 0).toLocaleString()} Coins (${Number(r.bdt || 0)} BDT)<div class="muted">${esc(r.method || "")} • TrxID: <strong>${esc(r.trxId || "-")}</strong> • <span class="tag" style="background:${badge.bg};color:${badge.color};">${esc(badge.text)}</span></div></div><div class="row" style="gap:6px;"><button type="button" class="btn btn-primary adm-dep-approve" data-id="${esc(r.id)}" ${isPending ? "" : "disabled"}>Approve</button><button type="button" class="btn btn-danger adm-dep-reject" data-id="${esc(r.id)}" ${isPending ? "" : "disabled"}>Reject</button></div></div></div>`;
         }).join("") : `<div class="muted">কোনো Deposit রিকোয়েস্ট নেই।</div>`;
         box.querySelectorAll(".adm-dep-approve").forEach((b) => (b.onclick = () => decideRecharge(b.dataset.id, "approved")));
         box.querySelectorAll(".adm-dep-reject").forEach((b) => (b.onclick = () => decideRecharge(b.dataset.id, "rejected")));
@@ -635,8 +693,8 @@
         const rows = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
         const box = document.getElementById("adminWithdrawList");
         box.innerHTML = rows.length ? rows.map((w) => {
-          const st = w.status || "pending", isPending = st === "pending";
-          return `<div class="seat-board"><div class="row"><div><strong>ID ${esc(labelOfUid(w.uid))}</strong> • ${Number(w.points || 0).toLocaleString()} pts<div class="muted">${esc(w.method || "")} • Acc: <strong>${esc(w.account || "-")}</strong> • <span class="badge">${esc(st)}</span></div></div><div class="row" style="gap:6px;"><button type="button" class="btn btn-primary adm-wd-approve" data-id="${esc(w.id)}" ${isPending ? "" : "disabled"}>Approve</button><button type="button" class="btn btn-danger adm-wd-reject" data-id="${esc(w.id)}" ${isPending ? "" : "disabled"}>Reject</button></div></div></div>`;
+          const st = w.status || "pending", isPending = st === "pending", badge = statusBadge(st);
+          return `<div class="seat-board"><div class="row"><div><strong>ID ${esc(labelOfUid(w.uid))}</strong> • ${Number(w.points || 0).toLocaleString()} pts<div class="muted">${esc(w.method || "")} • Acc: <strong>${esc(w.account || "-")}</strong> • <span class="tag" style="background:${badge.bg};color:${badge.color};">${esc(badge.text)}</span></div></div><div class="row" style="gap:6px;"><button type="button" class="btn btn-primary adm-wd-approve" data-id="${esc(w.id)}" ${isPending ? "" : "disabled"}>Approve</button><button type="button" class="btn btn-danger adm-wd-reject" data-id="${esc(w.id)}" ${isPending ? "" : "disabled"}>Reject</button></div></div></div>`;
         }).join("") : `<div class="muted">কোনো Withdraw রিকোয়েস্ট নেই।</div>`;
         box.querySelectorAll(".adm-wd-approve").forEach((b) => (b.onclick = () => decideWithdraw(b.dataset.id, "approved")));
         box.querySelectorAll(".adm-wd-reject").forEach((b) => (b.onclick = () => decideWithdraw(b.dataset.id, "rejected")));
@@ -644,11 +702,12 @@
     }
 
     async function decideRecharge(reqId, nextStatus) {
-      if (!currentUser || currentUser.uid !== ADMIN_UID || !adminUnlockedSession) return;
+      if (!currentUser || currentUser.uid !== ADMIN_UID || !adminUnlockedSession) return setMsg("Admin অনুমতি নেই।");
       const reqRef = doc(db, "rechargeRequests", reqId);
+      const rejectReason = nextStatus === "rejected" ? (window.prompt("Reject করার কারণ (ঐচ্ছিক):", "TrxID / Payment mismatch") || "Rejected by Admin") : "";
       try {
         await runTransaction(db, async (tx) => {
-          const rSnap = await tx.get(reqRef); if (!rSnap.exists()) throw new Error("রিকোয়েস্ট পাওয়া যায়নি।");
+          const rSnap = await tx.get(reqRef); if (!rSnap.exists()) throw new Error("Deposit রিকোয়েস্ট পাওয়া যায়নি।");
           const rData = rSnap.data(); if ((rData.status || "pending") !== "pending") throw new Error("ইতিমধ্যে প্রসেস করা হয়েছে।");
           const uRef = doc(db, "users", rData.uid), uData = (await tx.get(uRef)).data() || {}, addCoins = Number(rData.coins || 0);
           if (nextStatus === "approved") {
@@ -656,29 +715,30 @@
             tx.set(uRef, { coins: nextCoins, vipExp: Number(uData.vipExp ?? 0) + addCoins }, { merge: true });
             tx.set(doc(collection(db, "coinLedger")), { uid: rData.uid, type: "recharge_approved", wallet: "coins", delta: addCoins, balanceAfter: nextCoins, note: `TrxID: ${rData.trxId || ""}`, createdAt: serverTimestamp() });
           }
-          tx.set(reqRef, { status: nextStatus, reviewedBy: currentUser.uid, reviewedAt: serverTimestamp() }, { merge: true });
+          tx.set(reqRef, { status: nextStatus, rejectReason, reviewedBy: currentUser.uid, reviewedAt: serverTimestamp() }, { merge: true });
         });
-        setMsg(`Deposit ${nextStatus} সম্পন্ন হয়েছে।`);
-      } catch (e) { setMsg(e.message); }
+        setMsg(nextStatus === "rejected" ? "Deposit Reject সফল হয়েছে!" : "Deposit Approve সফল হয়েছে!");
+      } catch (e) { setMsg(`Deposit error: ${e.message}`); }
     }
 
     async function decideWithdraw(reqId, nextStatus) {
-      if (!currentUser || currentUser.uid !== ADMIN_UID || !adminUnlockedSession) return;
+      if (!currentUser || currentUser.uid !== ADMIN_UID || !adminUnlockedSession) return setMsg("Admin অনুমতি নেই।");
       const reqRef = doc(db, "withdrawRequests", reqId);
+      const rejectReason = nextStatus === "rejected" ? (window.prompt("Reject করার কারণ (ঐচ্ছিক):", "Account verification failed") || "Rejected by Admin") : "";
       try {
         await runTransaction(db, async (tx) => {
-          const wSnap = await tx.get(reqRef); if (!wSnap.exists()) throw new Error("রিকোয়েস্ট পাওয়া যায়নি।");
+          const wSnap = await tx.get(reqRef); if (!wSnap.exists()) throw new Error("Withdraw রিকোয়েস্ট পাওয়া যায়নি।");
           const wData = wSnap.data(); if ((wData.status || "pending") !== "pending") throw new Error("ইতিমধ্যে প্রসেস করা হয়েছে।");
           const uRef = doc(db, "users", wData.uid), uData = (await tx.get(uRef)).data() || {}, pts = Number(wData.points || 0);
           if (nextStatus === "rejected") {
             const refundedPts = Number(uData.hostPoints ?? 0) + pts;
             tx.set(uRef, { hostPoints: refundedPts }, { merge: true });
-            tx.set(doc(collection(db, "coinLedger")), { uid: wData.uid, type: "withdraw_refund", wallet: "hostPoints", delta: pts, balanceAfter: refundedPts, note: `Rejected ${wData.account || ""}`, createdAt: serverTimestamp() });
+            tx.set(doc(collection(db, "coinLedger")), { uid: wData.uid, type: "withdraw_refund", wallet: "hostPoints", delta: pts, balanceAfter: refundedPts, note: `Rejected ${wData.account || ""} (${rejectReason})`, createdAt: serverTimestamp() });
           }
-          tx.set(reqRef, { status: nextStatus, reviewedBy: currentUser.uid, reviewedAt: serverTimestamp() }, { merge: true });
+          tx.set(reqRef, { status: nextStatus, rejectReason, reviewedBy: currentUser.uid, reviewedAt: serverTimestamp() }, { merge: true });
         });
-        setMsg(`Withdraw ${nextStatus} সম্পন্ন হয়েছে।`);
-      } catch (e) { setMsg(e.message); }
+        setMsg(nextStatus === "rejected" ? "Withdraw Reject সফল হয়েছে ও পয়েন্ট ফেরত গেছে!" : "Withdraw Approve সফল হয়েছে!");
+      } catch (e) { setMsg(`Withdraw error: ${e.message}`); }
     }
 
     async function ensureUserShortId(uid) {
@@ -693,10 +753,60 @@
 
     // Navigation
     const dramaVideoEl = document.getElementById("dramaVideoEl"), dramaErrorText = document.getElementById("dramaErrorText"), dramaLockBox = document.getElementById("dramaLockBox");
-    function openView(viewId) { document.querySelectorAll(".view").forEach((v) => v.classList.remove("active")); document.getElementById(viewId)?.classList.add("active"); document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.open === viewId)); if (viewId !== "dramaView") dramaVideoEl.pause(); }
+    function openView(viewId) {
+      document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+      document.getElementById(viewId)?.classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.open === viewId));
+      if (viewId !== "dramaView") { dramaVideoEl.pause(); document.getElementById("dramaBreakModal")?.classList.remove("open"); clearInterval(breakCountdownTimer); }
+    }
     document.querySelectorAll("[data-open]").forEach((b) => (b.onclick = () => openView(b.dataset.open)));
 
-    // Drama
+    // Drama + 7 Ad Breaks + Auto +3 pts
+    function resetDramaEpisodeTracker() { triggeredBreakIdx = new Set(); epRewardClaimedInSession = false; clearInterval(breakCountdownTimer); updateDramaRewardHud("Pending"); }
+    function updateDramaRewardHud(statusText) {
+      document.getElementById("dramaAdProgressText").textContent = `Ads: ${triggeredBreakIdx.size}/${DRAMA_AD_BREAK_POINTS.length} • Reward: +${DRAMA_EPISODE_REWARD_PTS} pts`;
+      document.getElementById("dramaRewardStatusBadge").textContent = statusText;
+    }
+    function openDramaAdBreak(breakNo) {
+      const modal = document.getElementById("dramaBreakModal"), btn = document.getElementById("dramaBreakContinueBtn");
+      dramaVideoEl.pause();
+      let sec = 4;
+      document.getElementById("dramaBreakTitle").textContent = `Ad Break ${breakNo} / ${DRAMA_AD_BREAK_POINTS.length}`;
+      document.getElementById("dramaBreakTimer").textContent = `${sec}s`;
+      btn.disabled = true; btn.textContent = `অপেক্ষা করুন (${sec}s)`; modal.classList.add("open");
+      try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
+      clearInterval(breakCountdownTimer);
+      breakCountdownTimer = setInterval(() => {
+        sec -= 1;
+        if (sec > 0) { btn.textContent = `অপেক্ষা করুন (${sec}s)`; document.getElementById("dramaBreakTimer").textContent = `${sec}s`; }
+        else { clearInterval(breakCountdownTimer); btn.disabled = false; btn.textContent = "নাটক চালিয়ে যান"; document.getElementById("dramaBreakTimer").textContent = "Done"; }
+      }, 1000);
+    }
+    document.getElementById("dramaBreakContinueBtn").onclick = () => { document.getElementById("dramaBreakModal").classList.remove("open"); updateDramaRewardHud(triggeredBreakIdx.size >= DRAMA_AD_BREAK_POINTS.length ? "Ads Done" : "Watching"); dramaVideoEl.play().catch(() => {}); };
+
+    async function awardDramaEpisodePoints(series, ep) {
+      if (!currentUser || epRewardClaimedInSession || triggeredBreakIdx.size < DRAMA_AD_BREAK_POINTS.length) return;
+      const rewardKey = `${series.id}_${ep.num}`, uRef = doc(db, "users", currentUser.uid);
+      try {
+        await runTransaction(db, async (tx) => {
+          const d = (await tx.get(uRef)).data() || {}, claimed = Array.isArray(d.dramaRewardedEpisodes) ? d.dramaRewardedEpisodes : [];
+          if (claimed.includes(rewardKey)) { epRewardClaimedInSession = true; return; }
+          const nextPts = Number(d.hostPoints ?? 0) + DRAMA_EPISODE_REWARD_PTS;
+          tx.set(uRef, { hostPoints: nextPts, dramaRewardedEpisodes: [...claimed, rewardKey] }, { merge: true });
+          tx.set(doc(collection(db, "coinLedger")), { uid: currentUser.uid, type: "drama_watch_reward", wallet: "hostPoints", delta: DRAMA_EPISODE_REWARD_PTS, balanceAfter: nextPts, note: `${series.title} Ep ${ep.num} (7 ads)`, createdAt: serverTimestamp() });
+        });
+        epRewardClaimedInSession = true; updateDramaRewardHud("+3 pts Added"); setMsg(`নাটক শেষ! অটোমেটিক +${DRAMA_EPISODE_REWARD_PTS} points যোগ হয়েছে।`);
+      } catch (e) { setMsg(`Reward error: ${e.message}`); }
+    }
+
+    dramaVideoEl.addEventListener("timeupdate", () => {
+      if (dramaVideoEl.paused) return;
+      const curSec = Math.floor(dramaVideoEl.currentTime || 0);
+      for (let i = 0; i < DRAMA_AD_BREAK_POINTS.length; i++) {
+        if (curSec >= DRAMA_AD_BREAK_POINTS[i] && !triggeredBreakIdx.has(i)) { triggeredBreakIdx.add(i); updateDramaRewardHud(`Ad ${triggeredBreakIdx.size}/${DRAMA_AD_BREAK_POINTS.length}`); openDramaAdBreak(i + 1); break; }
+      }
+    });
+
     function isEpisodeUnlocked(seriesId, ep) { return Boolean(ep?.free) || unlockedEpisodes.includes(`${seriesId}_${ep?.num}`); }
     function renderDramaPlayer() {
       const totalEps = dramaSeriesList.reduce((acc, s) => acc + (s.episodes?.length || 0), 0);
@@ -705,7 +815,7 @@
       document.getElementById("dramaActiveTitle").textContent = s?.title || "Drama"; document.getElementById("dramaGenreBadge").textContent = s?.genre || "Drama"; document.getElementById("dramaEpBadge").textContent = ep ? `Ep ${ep.num}` : "-"; document.getElementById("dramaActiveEpLabel").textContent = ep ? `${ep.title || `পর্ব ${ep.num}`}` : "";
       const bar = document.getElementById("dramaEpisodesBar");
       bar.innerHTML = eps.map((e, i) => `<button type="button" class="ep-chip ${i === activeEpIdx ? "active" : ""}" data-i="${i}">${isEpisodeUnlocked(s.id, e) ? "" : "🔒 "}Ep ${e.num}</button>`).join("");
-      bar.querySelectorAll(".ep-chip").forEach((b) => (b.onclick = () => { activeEpIdx = Number(b.dataset.i); renderDramaPlayer(); }));
+      bar.querySelectorAll(".ep-chip").forEach((b) => (b.onclick = () => { activeEpIdx = Number(b.dataset.i); resetDramaEpisodeTracker(); renderDramaPlayer(); }));
       if (!ep) return;
       if (isEpisodeUnlocked(s.id, ep)) {
         dramaLockBox.classList.remove("open");
@@ -717,12 +827,17 @@
     function renderDramaGrid() {
       const grid = document.getElementById("dramaSeriesGrid");
       grid.innerHTML = dramaSeriesList.map((s) => `<div class="drama-card" data-id="${esc(s.id)}"><div class="drama-thumb">${esc(s.icon || "🎬")}</div><div class="drama-body"><div style="font-weight:700;font-size:13px;">${esc(s.title)}</div><div class="muted" style="color:#cbd5e1;">${esc(s.genre || "Drama")} • ${(s.episodes || []).length} পর্ব</div></div></div>`).join("");
-      grid.querySelectorAll(".drama-card").forEach((el) => (el.onclick = () => { activeDrama = dramaSeriesList.find((x) => x.id === el.dataset.id) || dramaSeriesList[0]; activeEpIdx = 0; renderDramaPlayer(); }));
+      grid.querySelectorAll(".drama-card").forEach((el) => (el.onclick = () => { activeDrama = dramaSeriesList.find((x) => x.id === el.dataset.id) || dramaSeriesList[0]; activeEpIdx = 0; resetDramaEpisodeTracker(); renderDramaPlayer(); }));
     }
     dramaVideoEl.addEventListener("error", () => { if (!dramaVideoEl.getAttribute("src")) return; dramaErrorText.style.display = "block"; dramaErrorText.textContent = `ভিডিও লোড হচ্ছে না (কোড ${dramaVideoEl.error?.code || 0})।`; });
-    dramaVideoEl.addEventListener("ended", () => { const eps = activeDrama?.episodes || []; if (activeEpIdx + 1 < eps.length) { activeEpIdx += 1; renderDramaPlayer(); dramaVideoEl.play().catch(() => {}); } });
-    document.getElementById("prevEpBtn").onclick = () => { if (activeEpIdx > 0) { activeEpIdx -= 1; renderDramaPlayer(); } };
-    document.getElementById("nextEpBtn").onclick = () => { if (activeEpIdx + 1 < (activeDrama?.episodes?.length || 0)) { activeEpIdx += 1; renderDramaPlayer(); } };
+    dramaVideoEl.addEventListener("ended", async () => {
+      const s = activeDrama || dramaSeriesList[0], ep = s?.episodes?.[activeEpIdx];
+      if (s && ep) await awardDramaEpisodePoints(s, ep);
+      const eps = s?.episodes || [];
+      if (activeEpIdx + 1 < eps.length) { activeEpIdx += 1; resetDramaEpisodeTracker(); renderDramaPlayer(); dramaVideoEl.play().catch(() => {}); }
+    });
+    document.getElementById("prevEpBtn").onclick = () => { if (activeEpIdx > 0) { activeEpIdx -= 1; resetDramaEpisodeTracker(); renderDramaPlayer(); } };
+    document.getElementById("nextEpBtn").onclick = () => { if (activeEpIdx + 1 < (activeDrama?.episodes?.length || 0)) { activeEpIdx += 1; resetDramaEpisodeTracker(); renderDramaPlayer(); } };
     document.getElementById("retryEpBtn").onclick = () => { dramaErrorText.style.display = "none"; dramaVideoEl.load(); dramaVideoEl.play().catch(() => {}); };
     document.getElementById("unlockDramaEpBtn").onclick = async () => {
       if (!currentUser) return setMsg("আগে লগইন করুন।");
@@ -743,7 +858,7 @@
       unsubDrama = onSnapshot(collection(db, "dramaSeries"), (snap) => {
         const items = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((d) => Array.isArray(d.episodes) && d.episodes.length);
         dramaSeriesList = items.length ? items : [...FALLBACK_DRAMAS];
-        if (!dramaSeriesList.some((x) => x.id === activeDrama.id)) { activeDrama = dramaSeriesList[0]; activeEpIdx = 0; }
+        if (!dramaSeriesList.some((x) => x.id === activeDrama.id)) { activeDrama = dramaSeriesList[0]; activeEpIdx = 0; resetDramaEpisodeTracker(); }
         renderDramaGrid(); renderDramaPlayer();
       }, () => { renderDramaGrid(); renderDramaPlayer(); });
     }
@@ -822,7 +937,7 @@
       if (!phone13 || pass.length < 6) return (msg.textContent = "সঠিক নম্বর ও ৬+ অক্ষরের পাসওয়ার্ড দিন।");
       const email = `${phone13}@phone.friendparty.local`;
       try {
-        if (authMode === "register") { if (wPass.length < 4 || wPass === pass) throw new Error("আলাদা Withdraw Password দিন।"); const cred = await createUserWithEmailAndPassword(auth, email, pass); await setDoc(doc(db, "users", cred.user.uid), { phone: phone13, coins: 0, hostPoints: 0, vipExp: 0, unlockedEpisodes: [], faceVerified: false, welcomeBonusClaimed: false, withdrawPassHash: await sha256Hex(wPass), dailyTaskClaims: {}, dailyTaskWork: {}, createdAt: serverTimestamp() }, { merge: true }); await ensureUserShortId(cred.user.uid); }
+        if (authMode === "register") { if (wPass.length < 4 || wPass === pass) throw new Error("আলাদা Withdraw Password দিন।"); const cred = await createUserWithEmailAndPassword(auth, email, pass); await setDoc(doc(db, "users", cred.user.uid), { phone: phone13, coins: 0, hostPoints: 0, vipExp: 0, unlockedEpisodes: [], dramaRewardedEpisodes: [], faceVerified: false, welcomeBonusClaimed: false, withdrawPassHash: await sha256Hex(wPass), dailyTaskClaims: {}, dailyTaskWork: {}, createdAt: serverTimestamp() }, { merge: true }); await ensureUserShortId(cred.user.uid); }
         else { await signInWithEmailAndPassword(auth, email, pass); }
         document.getElementById("authGateModal").classList.remove("open");
       } catch (e) { msg.textContent = e.message; }
@@ -976,4 +1091,87 @@
       if (pts < MIN_WITHDRAW_PTS || !acc || (await sha256Hex(wPass)) !== withdrawPassHashSaved) return setMsg("তথ্য/পাসওয়ার্ড যাচাই করুন।");
       const uRef = doc(db, "users", currentUser.uid);
       await runTransaction(db, async (tx) => { const cur = Number((await tx.get(uRef)).data()?.hostPoints ?? 0); if (cur < pts) throw new Error("Insufficient points."); tx.set(uRef, { hostPoints: cur - pts }, { merge: true }); writeLedgerTx(tx, currentUser.uid, { type: "withdraw", wallet: "hostPoints", delta: -pts, balanceAfter: cur - pts, note: acc }); });
-      await addDoc(collection(db, "withdrawRequests"), { uid: currentUser.uid, method: document.getElementBy
+      await addDoc(collection(db, "withdrawRequests"), { uid: currentUser.uid, method: document.getElementById("withdrawMethod").value, account: acc, points: pts, status: "pending", createdAt: serverTimestamp() });
+      setMsg("Withdraw requested.");
+    };
+
+    const giftBackdrop = document.getElementById("giftSheetBackdrop"), multMenu = document.getElementById("multMenu");
+    document.getElementById("openGiftTopBtn").onclick = () => { giftBackdrop.classList.add("open"); renderGiftCatalog(); };
+    document.getElementById("closeGiftSheetBtn").onclick = () => { multMenu.classList.remove("open"); giftBackdrop.classList.remove("open"); };
+    giftBackdrop.onclick = () => { multMenu.classList.remove("open"); giftBackdrop.classList.remove("open"); };
+    document.getElementById("giftAllToggleBtn").onclick = () => { giftToAllSeated = !giftToAllSeated; document.getElementById("giftAllToggleBtn").classList.toggle("active", giftToAllSeated); renderGiftCatalog(); };
+    document.querySelectorAll(".gift-tab").forEach((t) => (t.onclick = () => { document.querySelectorAll(".gift-tab").forEach((x) => x.classList.remove("active")); t.classList.add("active"); activeGiftCat = t.dataset.cat; renderGiftCatalog(); }));
+    multMenu.querySelectorAll("button").forEach((b) => (b.onclick = () => { selectedGiftMult = Number(b.dataset.m); multMenu.classList.remove("open"); renderGiftCatalog(); }));
+    function renderGiftCatalog() {
+      document.getElementById("giftSheetCoins").textContent = `${currentCoins.toLocaleString()} ▸`;
+      const list = GIFT_ITEMS.filter((g) => g.cat === activeGiftCat), active = list.find((g) => g.id === selectedGiftId) || list[0]; if (active) selectedGiftId = active.id;
+      const seatedOthers = Array.from(new Set(seatsState.filter((u) => u && currentUser && u !== currentUser.uid)));
+      const fallbackTarget = selectedReceiverUid || seatsState[0] || seatedOthers[0] || "";
+      const receivers = giftToAllSeated ? seatedOthers : (fallbackTarget ? [fallbackTarget] : []);
+      document.getElementById("giftSheetTotal").textContent = `Total: ${(active.cost * selectedGiftMult * Math.max(1, receivers.length)).toLocaleString()} coins`;
+      document.getElementById("giftCatalogGrid").innerHTML = list.map((g) => `<div class="gift-tile ${g.id === active.id ? "selected" : ""}" data-id="${g.id}">${g.id === active.id ? `<span class="mult-badge" id="openMultMenuBtn">x${selectedGiftMult}</span>` : ""}<span class="ico">${g.ico}</span><div class="name">${esc(g.name)}</div><div class="cost">🪙 ${g.cost}</div>${g.id === active.id ? `<button type="button" class="gift-send-btn" id="sheetSendGiftBtn">Send</button>` : ""}</div>`).join("");
+      document.querySelectorAll(".gift-tile").forEach((t) => (t.onclick = () => { selectedGiftId = t.dataset.id; renderGiftCatalog(); }));
+      const mBtn = document.getElementById("openMultMenuBtn");
+      if (mBtn) mBtn.onclick = (e) => { e.stopPropagation(); const r = mBtn.getBoundingClientRect(); multMenu.style.top = `${Math.max(12, r.top - 140)}px`; multMenu.style.left = `${Math.min(window.innerWidth - 110, r.left)}px`; multMenu.classList.add("open"); };
+      const sBtn = document.getElementById("sheetSendGiftBtn");
+      if (sBtn) sBtn.onclick = async (e) => {
+        e.stopPropagation();
+        if (!currentUser) return setMsg("আগে লগইন করুন।");
+        if (!receivers.length) return setMsg("রুমে কোনো প্রাপক নেই।");
+        const perR = active.cost * selectedGiftMult, total = perR * receivers.length;
+        const senderLabel = `ID ${labelOfUid(currentUser.uid)}`, targetsLabel = receivers.map((u) => `ID ${labelOfUid(u)}`).join(", ");
+        try {
+          await runTransaction(db, async (tx) => {
+            const sRef = doc(db, "users", currentUser.uid), sSnap = await tx.get(sRef), sData = sSnap.data() || {}, coins = Number(sData.coins ?? 0);
+            if (coins < total) throw new Error("Insufficient coins.");
+            const nextCoins = coins - total;
+            tx.set(sRef, { coins: nextCoins, vipExp: Number(sData.vipExp ?? 0) + total }, { merge: true });
+            writeLedgerTx(tx, currentUser.uid, { type: "gift_sent", wallet: "coins", delta: -total, balanceAfter: nextCoins, note: `${senderLabel} → ${targetsLabel}: ${active.name} x${selectedGiftMult}` });
+            for (const uid of receivers) { const rRef = doc(db, "users", uid), rSnap = await tx.get(rRef); if (rSnap.exists()) { const nextPts = Number(rSnap.data().hostPoints ?? 0) + perR; tx.set(rRef, { hostPoints: nextPts }, { merge: true }); writeLedgerTx(tx, uid, { type: "gift_recv", wallet: "hostPoints", delta: perR, balanceAfter: nextPts, note: `From ${senderLabel}` }); } }
+            tx.set(doc(collection(db, "giftEvents")), { roomId: activeRoomId, senderUid: currentUser.uid, senderLabel, targetsLabel, giftName: active.name, ico: active.ico, qty: selectedGiftMult * receivers.length, totalCost: total, createdAt: serverTimestamp() });
+          });
+          spawnFlyingGift(active.ico, `${senderLabel} → x${selectedGiftMult * receivers.length}`, selectedGiftMult);
+          setMsg(`Sent ${active.name} x${selectedGiftMult}`); renderGiftCatalog();
+        } catch (err) { setMsg(err.message); }
+      };
+    }
+
+    onSnapshot(collection(db, "users"), (snap) => { const nextMap = {}, revMap = {}; snap.docs.forEach((d) => { const sid = d.data()?.shortId; if (sid) { nextMap[d.id] = String(sid); revMap[String(sid)] = d.id; } }); uidToShortId = nextMap; shortIdToUid = revMap; renderSeats(); });
+
+    onAuthStateChanged(auth, async (user) => {
+      [unsubUser, unsubFollowing, unsubLedger, unsubMyDeposits, unsubMyWithdraws, unsubDrama, unsubAdminRecharges, unsubAdminWithdraws].forEach((u) => u && u());
+      currentUser = user;
+      if (!user) return document.getElementById("authGateModal").classList.add("open");
+      document.getElementById("authGateModal").classList.remove("open");
+      myShortId = await ensureUserShortId(user.uid).catch(() => "");
+      document.getElementById("myUidLabel").textContent = `ID: ${myShortId || user.uid.slice(0, 6)}`;
+      refreshAdminPanelVisibility(); subscribeActiveRoom("main-room"); subscribeDramaSeries(); refreshTasksUI();
+      unsubUser = onSnapshot(doc(db, "users", user.uid), (s) => {
+        const d = s.exists() ? s.data() : {}; currentCoins = Number(d.coins ?? 0); unlockedEpisodes = Array.isArray(d.unlockedEpisodes) ? d.unlockedEpisodes : []; myShortId = d.shortId ? String(d.shortId) : myShortId;
+        dailyTaskClaims = d.dailyTaskClaims || {}; dailyTaskWork = d.dailyTaskWork || {};
+        document.getElementById("myPhoneLabel").textContent = `Phone: ${d.phone || "-"}`; document.getElementById("myUidLabel").textContent = `ID: ${myShortId || user.uid.slice(0, 6)}`;
+        document.getElementById("coinsVal").textContent = currentCoins.toLocaleString(); document.getElementById("hostPointsVal").textContent = Number(d.hostPoints ?? 0).toLocaleString();
+        withdrawPassHashSaved = d.withdrawPassHash || ""; userVipExp = Number(d.vipExp ?? 0); isFaceVerified = Boolean(d.faceVerified);
+        if (d.photoURL) { const img = document.getElementById("myAvatarImg"); img.src = d.photoURL; img.style.display = "block"; document.getElementById("myAvatarFallback").style.display = "none"; }
+        renderVipUI(userVipExp); renderDramaPlayer(); refreshTasksUI();
+        if (!isFaceVerified) openFaceGate(); else closeFaceGate();
+      });
+      unsubMyDeposits = onSnapshot(query(collection(db, "rechargeRequests"), where("uid", "==", user.uid), limit(30)), (snap) => {
+        const docs = snap.docs.map((d) => d.data());
+        approvedRechargeCount = docs.filter((d) => d.status === "approved").length;
+        renderMyDepositHistory(docs);
+      }, (err) => setMsg(`Deposit history error: ${err.message}`));
+      unsubMyWithdraws = onSnapshot(query(collection(db, "withdrawRequests"), where("uid", "==", user.uid), limit(30)), (snap) => {
+        renderMyWithdrawHistory(snap.docs.map((d) => d.data()));
+      }, (err) => setMsg(`Withdraw history error: ${err.message}`));
+      unsubFollowing = onSnapshot(collection(db, "users", user.uid, "following"), (snap) => { followingSet = new Set(snap.docs.filter((d) => d.data().active).map((d) => d.id)); document.getElementById("followingCountBadge").textContent = String(followingSet.size); document.getElementById("followingList").innerHTML = Array.from(followingSet).map((uid) => `<div class="seat-board">ID ${esc(labelOfUid(uid))}</div>`).join(""); renderSeats(); });
+      unsubLedger = onSnapshot(query(collection(db, "coinLedger"), where("uid", "==", user.uid), limit(30)), (snap) => {
+        let tin = 0, tout = 0, gifts = 0;
+        const rows = snap.docs.map((d) => d.data()).sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
+        document.getElementById("coinLedgerList").innerHTML = rows.map((x) => { const delta = Number(x.delta || 0); if (x.type === "gift_sent") gifts++; if (delta >= 0) tin += delta; else tout += Math.abs(delta); return `<div class="chat-item"><div class="chat-meta"><strong>${esc(x.type)}</strong><span>${delta >= 0 ? "+" : ""}${delta.toLocaleString()}</span></div><div class="muted">${esc(x.note || "")}</div></div>`; }).join("");
+        userSentGiftCount = gifts; document.getElementById("ledgerCountBadge").textContent = String(rows.length); document.getElementById("ledgerTotalIn").textContent = tin.toLocaleString(); document.getElementById("ledgerTotalOut").textContent = tout.toLocaleString();
+      });
+    });
+  </script>
+</body>
+</html>
