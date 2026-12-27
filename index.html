@@ -69,13 +69,14 @@
     .viewer-chip { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #e2e8f0; background: rgba(255,255,255,0.06); padding: 5px 8px; border-radius: 8px; }
     .host-wrap { display: flex; flex-direction: column; align-items: center; margin: 10px 0 14px; }
     .seats-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
-    .seat-cell { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .seat-cell { display: flex; flex-direction: column; align-items: center; gap: 3px; }
     .seat-btn { width: 52px; height: 52px; border-radius: 50%; background: rgba(255,255,255,0.12); border: 2px solid rgba(255,255,255,0.3); display: flex; align-items: center; justify-content: center; font-size: 20px; cursor: pointer; overflow: hidden; padding: 0; color: #fff; user-select: none; -webkit-user-select: none; }
     .seat-btn.host { width: 68px; height: 68px; font-size: 26px; border-color: #fbbf24; }
     .seat-btn.occupied { background: rgba(124,58,237,0.45); border-color: #c4b5fd; }
     .seat-btn.mine { border-color: #4ade80; box-shadow: 0 0 0 2px rgba(74,222,128,0.35); }
     .seat-btn.muted-mic { border-color: #f87171 !important; box-shadow: 0 0 0 2px rgba(248,113,113,0.35); }
-    .seat-label { font-size: 11px; color: #e2e8f0; text-align: center; }
+    .seat-label { font-size: 11px; color: #f8fafc; font-weight: 700; text-align: center; }
+    .seat-gift-sub { font-size: 10px; color: #fde047; text-align: center; }
     .seat-board { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
     .chat-box { background: #f9fafb; border: 1px solid var(--border); border-radius: 12px; padding: 8px; max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
     .chat-item { background: #fff; border: 1px solid #eef2f7; border-radius: 10px; padding: 6px 8px; font-size: 12px; }
@@ -201,7 +202,8 @@
         </div>
         <div class="host-wrap">
           <button type="button" class="seat-btn host" id="hostSeatBtn">🛋️</button>
-          <div class="seat-label" id="hostSeatLabel">1</div>
+          <div class="seat-label" id="hostSeatLabel">Host Seat</div>
+          <div class="seat-gift-sub" id="hostGiftSub">🎁 0</div>
         </div>
         <div class="seats-grid" id="seatsGrid"></div>
         <div id="giftLiveBanner" class="gift-live-banner"><span>🎁 এখনো কোনো গিফট পাঠানো হয়নি।</span></div>
@@ -215,7 +217,7 @@
       </div>
 
       <div class="card">
-        <h3 style="margin:0 0 8px;">Room Chat</h3>
+        <h3 style="margin:0 0 8px;">Room Chat (শুধু সিটে থাকলে দেখা যাবে)</h3>
         <div class="chat-box" id="roomChatBox"></div>
         <form id="stageChatForm" class="row" style="margin-top:8px;">
           <input id="stageChatInput" type="text" placeholder="Say Hello..." style="margin:0;flex:1;" />
@@ -270,21 +272,21 @@
       </div>
     </section>
 
-    <!-- DAILY TASKS -->
+    <!-- DAILY TASKS (Sequential: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7) -->
     <section id="tasksView" class="view">
       <div class="card">
         <div class="row" style="margin-bottom:8px;">
-          <h3 style="margin:0;">Daily Tasks (1h Go • Daily Reset)</h3>
+          <h3 style="margin:0;">Daily Tasks (একটার পর একটা চালু হবে)</h3>
           <span class="badge" id="dailyDayBadge">Day: -</span>
         </div>
         <div id="tasksListBox" style="display:flex;flex-direction:column;gap:8px;">
-          <div class="row seat-board" data-task-row="daily_checkin"><div><strong>Daily Check-in</strong><div class="muted">+150 coins • <span class="task-status">🔒 Locked</span></div></div><div class="row" style="gap:6px;"><button type="button" class="btn btn-soft task-go-btn" data-go-task="daily_checkin">Go (1h)</button><button type="button" class="btn btn-primary task-claim-btn" data-task="daily_checkin" data-wallet="coins" data-amount="150" disabled>🔒 Claim</button></div></div>
-          <div class="row seat-board" data-task-row="host_bonus_24h"><div><strong>Room Host Bonus</strong><div class="muted">+200 pts • Seat 1 • <span class="task-status">🔒 Locked</span></div></div><div class="row" style="gap:6px;"><button type="button" class="btn btn-soft task-go-btn" data-go-task="host_bonus_24h">Go (1h)</button><button type="button" class="btn btn-primary task-claim-btn" data-task="host_bonus_24h" data-wallet="hostPoints" data-amount="200" disabled>🔒 Claim</button></div></div>
-          <div class="row seat-board" data-task-row="voice_warmup_24h"><div><strong>Voice Seat Warmup</strong><div class="muted">+100 coins • Any Seat • <span class="task-status">🔒 Locked</span></div></div><div class="row" style="gap:6px;"><button type="button" class="btn btn-soft task-go-btn" data-go-task="voice_warmup_24h">Go (1h)</button><button type="button" class="btn btn-primary task-claim-btn" data-task="voice_warmup_24h" data-wallet="coins" data-amount="100" disabled>🔒 Claim</button></div></div>
-          <div class="row seat-board" data-task-row="social_share_24h"><div><strong>Social Share Task</strong><div class="muted">+200 coins • Share + 1h • <span class="task-status">🔒 Locked</span></div></div><div class="row" style="gap:6px;"><button type="button" class="btn btn-soft task-go-btn" data-go-task="social_share_24h">Go (1h)</button><button type="button" class="btn btn-primary task-claim-btn" data-task="social_share_24h" data-wallet="coins" data-amount="200" disabled>🔒 Claim</button></div></div>
-          <div class="row seat-board" data-task-row="gift_boost_24h"><div><strong>Gift Sender Boost</strong><div class="muted">+150 coins • 1+ Gift • <span class="task-status">🔒 Locked</span></div></div><div class="row" style="gap:6px;"><button type="button" class="btn btn-soft task-go-btn" data-go-task="gift_boost_24h">Go (1h)</button><button type="button" class="btn btn-primary task-claim-btn" data-task="gift_boost_24h" data-wallet="coins" data-amount="150" disabled>🔒 Claim</button></div></div>
-          <div class="row seat-board" data-task-row="chat_streak_24h"><div><strong>Room Chat Streak</strong><div class="muted">+100 coins • 1+ Chat • <span class="task-status">🔒 Locked</span></div></div><div class="row" style="gap:6px;"><button type="button" class="btn btn-soft task-go-btn" data-go-task="chat_streak_24h">Go (1h)</button><button type="button" class="btn btn-primary task-claim-btn" data-task="chat_streak_24h" data-wallet="coins" data-amount="100" disabled>🔒 Claim</button></div></div>
-          <div class="row seat-board" data-task-row="vip_loyalty_24h"><div><strong>VIP Loyalty Check</strong><div class="muted">+200 pts • 5,000+ EXP • <span class="task-status">🔒 Locked</span></div></div><div class="row" style="gap:6px;"><button type="button" class="btn btn-soft task-go-btn" data-go-task="vip_loyalty_24h">Go (1h)</button><button type="button" class="btn btn-primary task-claim-btn" data-task="vip_loyalty_24h" data-wallet="hostPoints" data-amount="200" disabled>🔒 Claim</button></div></div>
+          <div class="row seat-board" data-task-row="daily_checkin"><div><strong>1. Daily Check-in</strong><div class="muted">+150 coins • <span class="task-status">🔒 Locked</span></div></div><div class="row" style="gap:6px;"><button type="button" class="btn btn-soft task-go-btn" data-go-task="daily_checkin">Go (1h)</button><button type="button" class="btn btn-primary task-claim-btn" data-task="daily_checkin" data-wallet="coins" data-amount="150" disabled>🔒 Claim</button></div></div>
+          <div class="row seat-board" data-task-row="host_bonus_24h"><div><strong>2. Room Host Bonus</strong><div class="muted">+200 pts • Host Seat • <span class="task-status">🔒 Locked</span></div></div><div class="row" style="gap:6px;"><button type="button" class="btn btn-soft task-go-btn" data-go-task="host_bonus_24h">Go (1h)</button><button type="button" class="btn btn-primary task-claim-btn" data-task="host_bonus_24h" data-wallet="hostPoints" data-amount="200" disabled>🔒 Claim</button></div></div>
+          <div class="row seat-board" data-task-row="voice_warmup_24h"><div><strong>3. Voice Seat Warmup</strong><div class="muted">+100 coins • Any Seat • <span class="task-status">🔒 Locked</span></div></div><div class="row" style="gap:6px;"><button type="button" class="btn btn-soft task-go-btn" data-go-task="voice_warmup_24h">Go (1h)</button><button type="button" class="btn btn-primary task-claim-btn" data-task="voice_warmup_24h" data-wallet="coins" data-amount="100" disabled>🔒 Claim</button></div></div>
+          <div class="row seat-board" data-task-row="social_share_24h"><div><strong>4. Social Share Task</strong><div class="muted">+200 coins • Share + 1h • <span class="task-status">🔒 Locked</span></div></div><div class="row" style="gap:6px;"><button type="button" class="btn btn-soft task-go-btn" data-go-task="social_share_24h">Go (1h)</button><button type="button" class="btn btn-primary task-claim-btn" data-task="social_share_24h" data-wallet="coins" data-amount="200" disabled>🔒 Claim</button></div></div>
+          <div class="row seat-board" data-task-row="gift_boost_24h"><div><strong>5. Gift Sender Boost</strong><div class="muted">+150 coins • 1+ Gift • <span class="task-status">🔒 Locked</span></div></div><div class="row" style="gap:6px;"><button type="button" class="btn btn-soft task-go-btn" data-go-task="gift_boost_24h">Go (1h)</button><button type="button" class="btn btn-primary task-claim-btn" data-task="gift_boost_24h" data-wallet="coins" data-amount="150" disabled>🔒 Claim</button></div></div>
+          <div class="row seat-board" data-task-row="chat_streak_24h"><div><strong>6. Room Chat Streak</strong><div class="muted">+100 coins • 1+ Chat • <span class="task-status">🔒 Locked</span></div></div><div class="row" style="gap:6px;"><button type="button" class="btn btn-soft task-go-btn" data-go-task="chat_streak_24h">Go (1h)</button><button type="button" class="btn btn-primary task-claim-btn" data-task="chat_streak_24h" data-wallet="coins" data-amount="100" disabled>🔒 Claim</button></div></div>
+          <div class="row seat-board" data-task-row="vip_loyalty_24h"><div><strong>7. VIP Loyalty Check</strong><div class="muted">+50 pts • 5,000+ EXP • <span class="task-status">🔒 Locked</span></div></div><div class="row" style="gap:6px;"><button type="button" class="btn btn-soft task-go-btn" data-go-task="vip_loyalty_24h">Go (1h)</button><button type="button" class="btn btn-primary task-claim-btn" data-task="vip_loyalty_24h" data-wallet="hostPoints" data-amount="50" disabled>🔒 Claim</button></div></div>
         </div>
       </div>
     </section>
@@ -300,6 +302,7 @@
           <button type="button" class="pack-btn" data-coins="500000" data-bdt="750">500,000 Coins<br><span class="muted">750 BDT</span></button>
           <button type="button" class="pack-btn" data-coins="1000000" data-bdt="1450">1,000,000 Coins<br><span class="muted">1,450 BDT</span></button>
         </div>
+        <input id="rechargeSenderName" type="text" placeholder="আপনার নাম (Deposit Name)" />
         <select id="rechargeMethod"><option value="bKash">bKash</option><option value="Nagad">Nagad</option><option value="Rocket">Rocket</option></select>
         <input id="rechargeTrxId" type="text" placeholder="Transaction ID (TrxID)" />
         <button type="button" class="btn btn-green" id="submitRechargeBtn" style="margin-top:10px;">Submit Recharge</button>
@@ -369,6 +372,7 @@
 
       <div class="card">
         <h3 style="margin:0 0 8px;">Withdraw (Min 100,000 pts = $10)</h3>
+        <input id="withdrawHolderName" type="text" placeholder="আপনার নাম (Withdraw Name)" />
         <select id="withdrawMethod"><option value="bKash">bKash</option><option value="Nagad">Nagad</option><option value="Rocket">Rocket</option></select>
         <input id="withdrawAccount" type="text" placeholder="Receiving Wallet Number" />
         <input id="withdrawPoints" type="number" placeholder="Points (min 100000)" min="100000" step="10000" />
@@ -376,21 +380,13 @@
         <button type="button" class="btn btn-green" id="submitWithdrawBtn" style="margin-top:10px;">Request Withdraw</button>
       </div>
 
-      <!-- SEPARATE DEPOSIT HISTORY -->
       <div class="card" id="myDepositHistoryCard">
-        <div class="row" style="margin-bottom:8px;">
-          <h3 style="margin:0;">Deposit History</h3>
-          <span class="badge" id="myDepositCountBadge">0</span>
-        </div>
+        <div class="row" style="margin-bottom:8px;"><h3 style="margin:0;">Deposit History</h3><span class="badge" id="myDepositCountBadge">0</span></div>
         <div id="myDepositHistoryList" style="display:flex;flex-direction:column;gap:6px;"></div>
       </div>
 
-      <!-- SEPARATE WITHDRAW HISTORY -->
       <div class="card" id="myWithdrawHistoryCard">
-        <div class="row" style="margin-bottom:8px;">
-          <h3 style="margin:0;">Withdraw History</h3>
-          <span class="badge" id="myWithdrawCountBadge">0</span>
-        </div>
+        <div class="row" style="margin-bottom:8px;"><h3 style="margin:0;">Withdraw History</h3><span class="badge" id="myWithdrawCountBadge">0</span></div>
         <div id="myWithdrawHistoryList" style="display:flex;flex-direction:column;gap:6px;"></div>
       </div>
 
@@ -418,7 +414,7 @@
     <button type="button" class="nav-btn" data-open="meView">Me</button>
   </nav>
 
-  <!-- DRAMA AD BREAK MODAL (AdSense Slot + 7 Breaks -> +3 pts) -->
+  <!-- DRAMA AD BREAK MODAL -->
   <div id="dramaBreakModal" class="drama-break-modal">
     <div class="drama-break-card">
       <div class="row" style="margin-bottom:8px;">
@@ -426,11 +422,7 @@
         <span class="badge" id="dramaBreakTimer">4s</span>
       </div>
       <div style="min-height:180px;border-radius:14px;background:#1e293b;display:flex;align-items:center;justify-content:center;padding:12px;overflow:hidden;">
-        <ins class="adsbygoogle"
-             style="display:block;width:100%;min-height:160px;"
-             data-ad-client="ca-pub-3058936356119205"
-             data-ad-slot="3333333333"
-             data-ad-format="rectangle"></ins>
+        <ins class="adsbygoogle" style="display:block;width:100%;min-height:160px;" data-ad-client="ca-pub-3058936356119205" data-ad-slot="3333333333" data-ad-format="rectangle"></ins>
       </div>
       <button type="button" class="btn btn-primary" id="dramaBreakContinueBtn" style="width:100%;margin-top:12px;" disabled>অপেক্ষা করুন (4s)</button>
     </div>
@@ -522,6 +514,16 @@
     let adminUnlockedSession = false, meTapCount = 0, meTapTimer = null;
     let adminFinanceFilter = "pending", tickerEnabled = true;
 
+    const TASK_ORDER = [
+      "daily_checkin",
+      "host_bonus_24h",
+      "voice_warmup_24h",
+      "social_share_24h",
+      "gift_boost_24h",
+      "chat_streak_24h",
+      "vip_loyalty_24h"
+    ];
+
     const WELCOME_VERIFY_COINS = 2000, MIN_WITHDRAW_PTS = 100000, TASK_WORK_DURATION_MS = 60 * 60 * 1000, VIEWER_ACTIVE_WINDOW_MS = 70 * 1000, DRAMA_UNLOCK_COST = 500;
     const DRAMA_EPISODE_REWARD_PTS = 3;
     const DRAMA_AD_BREAK_POINTS = [15, 33, 51, 69, 87, 105, 118];
@@ -575,7 +577,8 @@
     let currentCoins = 0, unlockedEpisodes = [];
     let dramaSeriesList = [...FALLBACK_DRAMAS], activeDrama = FALLBACK_DRAMAS[0], activeEpIdx = 0;
     let triggeredBreakIdx = new Set(), breakCountdownTimer = null, epRewardClaimedInSession = false;
-    let activeRoomId = "main-room", seatsState = Array(21).fill(null), seatMeta = {};
+    let activeRoomId = "main-room", roomOwnerUid = null, seatsState = Array(21).fill(null), seatMeta = {};
+    let seatGiftTotals = {}, seenGiftEventIds = new Set(), emojiClearTimers = {};
     let followingSet = new Set(), isFaceVerified = false, withdrawPassHashSaved = "";
     let userVipExp = 0, userChatCount = 0, userSentGiftCount = 0, sharedTasksSession = new Set(), approvedRechargeCount = 0;
     let dailyTaskClaims = {}, dailyTaskWork = {};
@@ -632,7 +635,7 @@
       if (badgeEl) badgeEl.textContent = String(sorted.length);
       listEl.innerHTML = sorted.length ? sorted.map((r) => {
         const st = statusBadge(r.status), reason = r.status === "rejected" && r.rejectReason ? ` • কারণ: ${esc(r.rejectReason)}` : "";
-        return `<div class="chat-item"><div class="chat-meta"><strong>${Number(r.coins || 0).toLocaleString()} Coins (${Number(r.bdt || 0)} BDT)</strong><span class="tag" style="background:${st.bg};color:${st.color};">${esc(st.text)}</span></div><div class="muted">${esc(r.method || "-")} • TrxID: ${esc(r.trxId || "-")}${reason}</div></div>`;
+        return `<div class="chat-item"><div class="chat-meta"><strong>${esc(r.senderName || "-")} • ${Number(r.coins || 0).toLocaleString()} Coins</strong><span class="tag" style="background:${st.bg};color:${st.color};">${esc(st.text)}</span></div><div class="muted">${Number(r.bdt || 0)} BDT • ${esc(r.method || "-")} • TrxID: ${esc(r.trxId || "-")}${reason}</div></div>`;
       }).join("") : `<div class="muted">কোনো ডিপোজিট হিস্ট্রি নেই।</div>`;
     }
     function renderMyWithdrawHistory(rows) {
@@ -642,14 +645,12 @@
       if (badgeEl) badgeEl.textContent = String(sorted.length);
       listEl.innerHTML = sorted.length ? sorted.map((w) => {
         const st = statusBadge(w.status), reason = w.status === "rejected" && w.rejectReason ? ` • কারণ: ${esc(w.rejectReason)}` : "";
-        return `<div class="chat-item"><div class="chat-meta"><strong>${Number(w.points || 0).toLocaleString()} pts</strong><span class="tag" style="background:${st.bg};color:${st.color};">${esc(st.text)}</span></div><div class="muted">${esc(w.method || "-")} • Acc: ${esc(w.account || "-")}${reason}</div></div>`;
+        return `<div class="chat-item"><div class="chat-meta"><strong>${esc(w.holderName || "-")} • ${Number(w.points || 0).toLocaleString()} pts</strong><span class="tag" style="background:${st.bg};color:${st.color};">${esc(st.text)}</span></div><div class="muted">${esc(w.method || "-")} • Acc: ${esc(w.account || "-")}${reason}</div></div>`;
       }).join("") : `<div class="muted">কোনো উত্তোলন হিস্ট্রি নেই।</div>`;
     }
 
     // Admin Visibility & Finance Listeners (PIN Only)
-    function isAdminAccount() {
-      return Boolean(currentUser);
-    }
+    function isAdminAccount() { return Boolean(currentUser); }
     function refreshAdminPanelVisibility() {
       const visible = Boolean(isAdminAccount() && adminUnlockedSession);
       document.getElementById("adminDramaCard").style.display = visible ? "block" : "none";
@@ -685,7 +686,7 @@
         const box = document.getElementById("adminRechargeList");
         box.innerHTML = rows.length ? rows.map((r) => {
           const st = r.status || "pending", isPending = st === "pending", badge = statusBadge(st);
-          return `<div class="seat-board"><div class="row"><div><strong>ID ${esc(labelOfUid(r.uid))}</strong> • ${Number(r.coins || 0).toLocaleString()} Coins (${Number(r.bdt || 0)} BDT)<div class="muted">${esc(r.method || "")} • TrxID: <strong>${esc(r.trxId || "-")}</strong> • <span class="tag" style="background:${badge.bg};color:${badge.color};">${esc(badge.text)}</span></div></div><div class="row" style="gap:6px;"><button type="button" class="btn btn-primary adm-dep-approve" data-id="${esc(r.id)}" ${isPending ? "" : "disabled"}>Approve</button><button type="button" class="btn btn-danger adm-dep-reject" data-id="${esc(r.id)}" ${isPending ? "" : "disabled"}>Reject</button></div></div></div>`;
+          return `<div class="seat-board"><div class="row"><div><strong>${esc(r.senderName || "-")}</strong> (ID ${esc(labelOfUid(r.uid))}) • ${Number(r.coins || 0).toLocaleString()} Coins (${Number(r.bdt || 0)} BDT)<div class="muted">${esc(r.method || "")} • TrxID: <strong>${esc(r.trxId || "-")}</strong> • <span class="tag" style="background:${badge.bg};color:${badge.color};">${esc(badge.text)}</span></div></div><div class="row" style="gap:6px;"><button type="button" class="btn btn-primary adm-dep-approve" data-id="${esc(r.id)}" ${isPending ? "" : "disabled"}>Approve</button><button type="button" class="btn btn-danger adm-dep-reject" data-id="${esc(r.id)}" ${isPending ? "" : "disabled"}>Reject</button></div></div></div>`;
         }).join("") : `<div class="muted">কোনো Deposit রিকোয়েস্ট নেই।</div>`;
         box.querySelectorAll(".adm-dep-approve").forEach((b) => (b.onclick = () => decideRecharge(b.dataset.id, "approved")));
         box.querySelectorAll(".adm-dep-reject").forEach((b) => (b.onclick = () => decideRecharge(b.dataset.id, "rejected")));
@@ -697,7 +698,7 @@
         const box = document.getElementById("adminWithdrawList");
         box.innerHTML = rows.length ? rows.map((w) => {
           const st = w.status || "pending", isPending = st === "pending", badge = statusBadge(st);
-          return `<div class="seat-board"><div class="row"><div><strong>ID ${esc(labelOfUid(w.uid))}</strong> • ${Number(w.points || 0).toLocaleString()} pts<div class="muted">${esc(w.method || "")} • Acc: <strong>${esc(w.account || "-")}</strong> • <span class="tag" style="background:${badge.bg};color:${badge.color};">${esc(badge.text)}</span></div></div><div class="row" style="gap:6px;"><button type="button" class="btn btn-primary adm-wd-approve" data-id="${esc(w.id)}" ${isPending ? "" : "disabled"}>Approve</button><button type="button" class="btn btn-danger adm-wd-reject" data-id="${esc(w.id)}" ${isPending ? "" : "disabled"}>Reject</button></div></div></div>`;
+          return `<div class="seat-board"><div class="row"><div><strong>${esc(w.holderName || "-")}</strong> (ID ${esc(labelOfUid(w.uid))}) • ${Number(w.points || 0).toLocaleString()} pts<div class="muted">${esc(w.method || "")} • Acc: <strong>${esc(w.account || "-")}</strong> • <span class="tag" style="background:${badge.bg};color:${badge.color};">${esc(badge.text)}</span></div></div><div class="row" style="gap:6px;"><button type="button" class="btn btn-primary adm-wd-approve" data-id="${esc(w.id)}" ${isPending ? "" : "disabled"}>Approve</button><button type="button" class="btn btn-danger adm-wd-reject" data-id="${esc(w.id)}" ${isPending ? "" : "disabled"}>Reject</button></div></div></div>`;
         }).join("") : `<div class="muted">কোনো Withdraw রিকোয়েস্ট নেই।</div>`;
         box.querySelectorAll(".adm-wd-approve").forEach((b) => (b.onclick = () => decideWithdraw(b.dataset.id, "approved")));
         box.querySelectorAll(".adm-wd-reject").forEach((b) => (b.onclick = () => decideWithdraw(b.dataset.id, "rejected")));
@@ -872,7 +873,7 @@
       try { const episodes = JSON.parse(rawJson); if (!Array.isArray(episodes) || !episodes.length) throw new Error("Episodes array দিন।"); await addDoc(collection(db, "dramaSeries"), { title, genre, icon: "🎬", episodes, createdAt: serverTimestamp() }); document.getElementById("adminDramaTitle").value = ""; document.getElementById("adminDramaEpisodesJson").value = ""; setMsg("Series published."); } catch (e) { setMsg(`JSON Error: ${e.message}`); }
     };
 
-    // Daily Tasks Engine
+    // Sequential Daily Tasks Engine
     function isTaskReqMet(taskId) {
       if (taskId === "host_bonus_24h") return seatsState[0] === currentUser?.uid;
       if (taskId === "voice_warmup_24h") return seatsState.includes(currentUser?.uid);
@@ -882,6 +883,11 @@
       if (taskId === "vip_loyalty_24h") return userVipExp >= 5000;
       return true;
     }
+    function isTaskUnlockedByOrder(taskId, dayClaims) {
+      const idx = TASK_ORDER.indexOf(taskId);
+      if (idx <= 0) return true;
+      return Boolean(dayClaims[TASK_ORDER[idx - 1]]);
+    }
     function refreshTasksUI() {
       const dayKey = getDhakaDayKey(), now = Date.now();
       document.getElementById("dailyDayBadge").textContent = `Day: ${dayKey}`;
@@ -889,6 +895,7 @@
       document.querySelectorAll("[data-task-row]").forEach((row) => {
         const taskId = row.dataset.taskRow, goBtn = row.querySelector(".task-go-btn"), claimBtn = row.querySelector(".task-claim-btn"), statusEl = row.querySelector(".task-status");
         if (dayClaims[taskId]) { goBtn.disabled = true; goBtn.textContent = "Done"; claimBtn.disabled = true; claimBtn.textContent = "Tomorrow"; statusEl.textContent = "আজকেরটা নেওয়া হয়েছে • আগামীকাল আবার আসবে"; return; }
+        if (!isTaskUnlockedByOrder(taskId, dayClaims)) { goBtn.disabled = true; goBtn.textContent = "Locked"; claimBtn.disabled = true; claimBtn.textContent = "🔒 Claim"; statusEl.textContent = "🔒 আগের টাস্ক শেষ করলে চালু হবে"; return; }
         const wStart = Number(dayWork[taskId] || 0);
         if (!wStart) { goBtn.disabled = false; goBtn.textContent = "Go (1h)"; claimBtn.disabled = true; claimBtn.textContent = "🔒 Claim"; statusEl.textContent = "🔒 Locked (আগে Go চাপুন)"; return; }
         const rem = TASK_WORK_DURATION_MS - (now - wStart);
@@ -899,8 +906,9 @@
     }
     document.querySelectorAll("[data-go-task]").forEach((btn) => (btn.onclick = async () => {
       if (!currentUser) return setMsg("আগে লগইন করুন।");
-      const taskId = btn.dataset.goTask, dayKey = getDhakaDayKey();
-      if (dailyTaskClaims[dayKey]?.[taskId]) return setMsg("আজকের টাস্ক সম্পন্ন হয়েছে।");
+      const taskId = btn.dataset.goTask, dayKey = getDhakaDayKey(), dayClaims = dailyTaskClaims[dayKey] || {};
+      if (dayClaims[taskId]) return setMsg("আজকের টাস্ক সম্পন্ন হয়েছে।");
+      if (!isTaskUnlockedByOrder(taskId, dayClaims)) return setMsg("আগে আগের টাস্কটি সম্পন্ন করুন।");
       if (taskId === "social_share_24h" && navigator.share) { await navigator.share({ title: "Friend Party", url: location.href }).catch(() => {}); sharedTasksSession.add(taskId); }
       const nextWork = { ...dailyTaskWork, [dayKey]: { ...(dailyTaskWork[dayKey] || {}), [taskId]: Date.now() } };
       dailyTaskWork = nextWork;
@@ -912,13 +920,14 @@
       const taskId = btn.dataset.task, wallet = btn.dataset.wallet, amount = Number(btn.dataset.amount), dayKey = getDhakaDayKey(), uRef = doc(db, "users", currentUser.uid);
       try {
         await runTransaction(db, async (tx) => {
-          const d = (await tx.get(uRef)).data() || {}, claims = d.dailyTaskClaims || {}, work = d.dailyTaskWork || {}, now = Date.now();
-          if (claims[dayKey]?.[taskId]) throw new Error("আজকের Claim সম্পন্ন হয়েছে।");
+          const d = (await tx.get(uRef)).data() || {}, claims = d.dailyTaskClaims || {}, dayClaims = claims[dayKey] || {}, work = d.dailyTaskWork || {}, now = Date.now();
+          if (dayClaims[taskId]) throw new Error("আজকের Claim সম্পন্ন হয়েছে।");
+          if (!isTaskUnlockedByOrder(taskId, dayClaims)) throw new Error("আগে আগের টাস্কটি সম্পন্ন করুন।");
           const wStart = Number(work[dayKey]?.[taskId] || 0);
           if (!wStart || now - wStart < TASK_WORK_DURATION_MS) throw new Error("১ ঘণ্টা পূর্ণ হয়নি।");
           if (!isTaskReqMet(taskId)) throw new Error("এই টাস্কের শর্ত পূর্ণ হয়নি।");
           const nextBal = Number(d[wallet] ?? 0) + amount, nextExp = Number(d.vipExp ?? 0) + (wallet === "coins" ? amount : 0);
-          const nextClaims = { ...claims, [dayKey]: { ...(claims[dayKey] || {}), [taskId]: now } };
+          const nextClaims = { ...claims, [dayKey]: { ...dayClaims, [taskId]: now } };
           const nextWorkDay = { ...(work[dayKey] || {}) }; delete nextWorkDay[taskId];
           tx.set(uRef, { [wallet]: nextBal, vipExp: nextExp, dailyTaskClaims: nextClaims, dailyTaskWork: { ...work, [dayKey]: nextWorkDay } }, { merge: true });
           tx.set(doc(collection(db, "coinLedger")), { uid: currentUser.uid, type: "daily_task", wallet, delta: amount, balanceAfter: nextBal, note: `${taskId} (${dayKey})`, createdAt: serverTimestamp() });
@@ -968,9 +977,14 @@
     function renderVipUI(exp) { let cur = VIP_TIERS[0], next = null; for (const t of VIP_TIERS) { if (exp >= t.minExp) cur = t; else { next = t; break; } } const pct = next ? Math.min(100, Math.max(0, Math.round(((exp - cur.minExp) / Math.max(1, next.minExp - cur.minExp)) * 100))) : 100; document.getElementById("vipLevelTitle").textContent = `VIP ${cur.level} / 50`; document.getElementById("vipPerkText").textContent = cur.perk; document.getElementById("vipExpText").textContent = `EXP: ${exp.toLocaleString()}`; document.getElementById("vipNextText").textContent = next ? `VIP ${next.level}: ${next.minExp.toLocaleString()}` : "MAX VIP 50"; document.getElementById("vipProgressBar").style.width = `${pct}%`; document.getElementById("meVipTag").textContent = `VIP${cur.level}`; }
     document.getElementById("avatarFileInput").addEventListener("change", async (e) => { const file = e.target.files?.[0]; if (!file || !currentUser) return; const reader = new FileReader(); reader.onload = () => { const img = new Image(); img.onload = async () => { const c = document.createElement("canvas"); c.width = 200; c.height = 200; c.getContext("2d").drawImage(img, 0, 0, 200, 200); await setDoc(doc(db, "users", currentUser.uid), { photoURL: c.toDataURL("image/jpeg", 0.72) }, { merge: true }); }; img.src = reader.result; }; reader.readAsDataURL(file); });
 
-    // Room, Long-Press Seat Controls, Host Mic Kick
+    // Room, Host Seat Lock, Auto-Clear Emoji, Seat-Bound Chat
     window.closeSeatActionSheet = function () { seatActionIndex = null; document.getElementById("seatActionBackdrop")?.classList.remove("open"); };
     function isRoomHost() { return Boolean(currentUser && seatsState[0] === currentUser.uid); }
+    function canUseHostSeat() {
+      if (!currentUser) return false;
+      if (roomOwnerUid) return currentUser.uid === roomOwnerUid;
+      return !seatsState[0] || seatsState[0] === currentUser.uid;
+    }
     function bindSeatPress(el, seatIndex) {
       const startPress = (e) => { if (e.type === "mousedown" && e.button !== 0) return; longPressTriggered = false; clearTimeout(longPressTimer); longPressTimer = setTimeout(() => { longPressTriggered = true; openSeatActionSheet(seatIndex); }, 450); };
       const cancelPress = () => clearTimeout(longPressTimer);
@@ -983,6 +997,12 @@
     async function updateSeatMeta(seatIndex, patch) {
       if (!currentUser) return; const ref = doc(db, "rooms", activeRoomId);
       await runTransaction(db, async (tx) => { const d = (await tx.get(ref)).data() || {}, seats = Array.isArray(d.seats) ? [...d.seats] : Array(21).fill(null), meta = { ...(d.seatMeta || {}) }; if (seats[seatIndex] !== currentUser.uid && d.seats?.[0] !== currentUser.uid && !(!seats[seatIndex] && seatIndex === 0)) throw new Error("অনুমতি নেই।"); meta[String(seatIndex)] = { ...(meta[String(seatIndex)] || {}), ...patch }; tx.set(ref, { seatMeta: meta, updatedAt: serverTimestamp() }, { merge: true }); });
+    }
+    function scheduleEmojiAutoClear(seatIndex) {
+      clearTimeout(emojiClearTimers[seatIndex]);
+      emojiClearTimers[seatIndex] = setTimeout(() => {
+        updateSeatMeta(seatIndex, { emoji: null }).catch(() => {});
+      }, 7000);
     }
     async function micDownSeat(seatIndex) {
       if (!currentUser) return; const ref = doc(db, "rooms", activeRoomId);
@@ -997,17 +1017,22 @@
     function openSeatActionSheet(seatIndex) {
       seatActionIndex = seatIndex;
       const occupantUid = seatsState[seatIndex], meta = seatMeta[String(seatIndex)] || {}, isMine = Boolean(currentUser && occupantUid === currentUser.uid), hostMode = isRoomHost(), isMuted = Boolean(meta.muted);
-      document.getElementById("seatSheetTitle").textContent = seatIndex === 0 ? "Host Seat (1)" : `Seat ${seatIndex + 1}`;
+      document.getElementById("seatSheetTitle").textContent = seatIndex === 0 ? "Host Seat" : `Seat ${seatIndex + 1}`;
       document.getElementById("seatSheetSub").textContent = occupantUid ? `ID ${labelOfUid(occupantUid)} • ${isMuted ? "🔇 Muted" : "🎙️ Active"}` : "Empty Seat";
       const emojiGrid = document.getElementById("seatEmojiGrid");
       emojiGrid.innerHTML = SEAT_ACTION_EMOJIS.map((emo) => `<button type="button" class="seat-emoji-pick" data-emo="${emo}">${emo}</button>`).join("");
-      emojiGrid.querySelectorAll(".seat-emoji-pick").forEach((b) => (b.onclick = async () => { await updateSeatMeta(seatIndex, { emoji: b.dataset.emo }); spawnFlyingGift(b.dataset.emo, `Seat ${seatIndex + 1}`, 1); closeSeatActionSheet(); }));
+      emojiGrid.querySelectorAll(".seat-emoji-pick").forEach((b) => (b.onclick = async () => {
+        await updateSeatMeta(seatIndex, { emoji: b.dataset.emo });
+        spawnFlyingGift(b.dataset.emo, `Seat ${seatIndex + 1}`, 1);
+        scheduleEmojiAutoClear(seatIndex);
+        closeSeatActionSheet();
+      }));
       const actions = [];
       if (occupantUid && occupantUid !== currentUser?.uid) actions.push({ label: "🎁 Gift Target", cls: "btn-primary", fn: () => { selectedReceiverUid = occupantUid; document.getElementById("giftTargetLabel").textContent = `Target: ID ${labelOfUid(occupantUid)}`; closeSeatActionSheet(); giftBackdrop.classList.add("open"); renderGiftCatalog(); } });
       if (isMine || hostMode) actions.push({ label: isMuted ? "🔊 Unmute" : "🔇 Mute", cls: "btn-soft", fn: async () => { await updateSeatMeta(seatIndex, { muted: !isMuted }); closeSeatActionSheet(); } });
       if (isMine) actions.push({ label: "⬇️ Mic Down", cls: "btn-accent", fn: async () => { await micDownSeat(seatIndex); closeSeatActionSheet(); } });
       if (hostMode && seatIndex !== 0 && occupantUid) actions.push({ label: "👢 Mic Kick", cls: "btn-danger", fn: async () => { await hostKickMic(seatIndex); closeSeatActionSheet(); } });
-      if (!occupantUid) actions.push({ label: "🎙️ Take Seat", cls: "btn-primary", fn: async () => { closeSeatActionSheet(); await toggleSeat(seatIndex); } });
+      if (!occupantUid && (seatIndex !== 0 || canUseHostSeat())) actions.push({ label: "🎙️ Take Seat", cls: "btn-primary", fn: async () => { closeSeatActionSheet(); await toggleSeat(seatIndex); } });
       const actionBox = document.getElementById("seatActionButtons");
       actionBox.innerHTML = actions.map((a, idx) => `<button type="button" class="btn ${a.cls}" data-act="${idx}">${a.label}</button>`).join("");
       actionBox.querySelectorAll("[data-act]").forEach((btn) => (btn.onclick = actions[Number(btn.dataset.act)].fn));
@@ -1018,22 +1043,42 @@
     async function ensureRoomDoc(roomId, ownerUid = null) { const ref = doc(db, "rooms", roomId); if (!(await getDoc(ref)).exists()) await setDoc(ref, { title: ownerUid ? `Room ${labelOfUid(ownerUid)}` : "Friend Party Room", theme: "Voice Party", ownerUid, seats: Array(21).fill(null), seatMeta: {}, updatedAt: serverTimestamp() }, { merge: true }); }
     function subscribeActiveRoom(roomId) {
       activeRoomId = normalizeRoomId(roomId);
+      seatGiftTotals = {}; seenGiftEventIds = new Set();
       [unsubRoomDoc, unsubRoomMsgs, unsubRoomViewers, unsubRoomGifts].forEach((u) => u && u());
       const ownerUid = activeRoomId.startsWith("room_") ? activeRoomId.slice(5) : null;
       ensureRoomDoc(activeRoomId, ownerUid).catch(() => {});
       document.getElementById("activeRoomLabel").textContent = `Active Room: ${activeRoomId === "main-room" ? "main-room" : `ID ${labelOfUid(ownerUid)}`}`;
-      unsubRoomDoc = onSnapshot(doc(db, "rooms", activeRoomId), (s) => { const d = s.exists() ? s.data() : {}; seatsState = Array.isArray(d.seats) ? d.seats : Array(21).fill(null); seatMeta = d.seatMeta || {}; renderSeats(); });
-      unsubRoomMsgs = onSnapshot(query(collection(db, "roomMessages"), where("roomId", "==", activeRoomId), limit(30)), (snap) => {
-        const docs = snap.docs.map((d) => d.data()).sort((a, b) => (a.createdAt?.toMillis?.() || 0) - (b.createdAt?.toMillis?.() || 0));
-        userChatCount = currentUser ? docs.filter((m) => m.uid === currentUser.uid).length : 0;
+      unsubRoomDoc = onSnapshot(doc(db, "rooms", activeRoomId), (s) => {
+        const d = s.exists() ? s.data() : {};
+        roomOwnerUid = d.ownerUid || ownerUid || null;
+        seatsState = Array.isArray(d.seats) ? d.seats : Array(21).fill(null);
+        seatMeta = d.seatMeta || {};
+        renderSeats();
+      });
+      unsubRoomMsgs = onSnapshot(query(collection(db, "roomMessages"), where("roomId", "==", activeRoomId), limit(40)), (snap) => {
+        const seatedSet = new Set(seatsState.filter(Boolean));
+        const allDocs = snap.docs.map((d) => d.data()).sort((a, b) => (a.createdAt?.toMillis?.() || 0) - (b.createdAt?.toMillis?.() || 0));
+        userChatCount = currentUser ? allDocs.filter((m) => m.uid === currentUser.uid).length : 0;
+        const activeSeatDocs = allDocs.filter((m) => seatedSet.has(m.uid));
         const mini = document.getElementById("miniChatFeed"), box = document.getElementById("roomChatBox");
-        mini.innerHTML = docs.slice(-5).map((m) => `<div style="color:#f8fafc;"><strong>ID ${esc(labelOfUid(m.uid))}:</strong> ${esc(m.text)}</div>`).join("");
-        box.innerHTML = docs.map((m) => `<div class="chat-item"><div class="chat-meta"><strong>ID ${esc(labelOfUid(m.uid))}</strong></div><div>${esc(m.text)}</div></div>`).join("");
+        mini.innerHTML = activeSeatDocs.slice(-5).map((m) => `<div style="color:#f8fafc;"><strong>ID ${esc(labelOfUid(m.uid))}:</strong> ${esc(m.text)}</div>`).join("");
+        box.innerHTML = activeSeatDocs.length ? activeSeatDocs.map((m) => `<div class="chat-item"><div class="chat-meta"><strong>ID ${esc(labelOfUid(m.uid))}</strong></div><div>${esc(m.text)}</div></div>`).join("") : `<div class="muted">সিটে থাকা ইউজারদের মেসেজ এখানে দেখা যাবে।</div>`;
         box.scrollTop = box.scrollHeight;
       }, (err) => setMsg(`Chat error: ${err.message}`));
-      unsubRoomGifts = onSnapshot(query(collection(db, "giftEvents"), where("roomId", "==", activeRoomId), limit(10)), (snap) => {
-        const rows = snap.docs.map((d) => d.data()).sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0)).slice(0, 5);
-        giftLiveBanner.innerHTML = rows.length ? rows.map((ev) => `<div>🎁 <strong>${esc(ev.senderLabel || "User")}</strong> → <strong>${esc(ev.targetsLabel || "Room")}</strong>: ${esc(ev.ico || "🪙")} ${esc(ev.giftName || "Gift")} <strong>x${Number(ev.qty || 1)}</strong></div>`).join("") : `<span>🎁 এখনো কোনো গিফট পাঠানো হয়নি।</span>`;
+      unsubRoomGifts = onSnapshot(query(collection(db, "giftEvents"), where("roomId", "==", activeRoomId), limit(30)), (snap) => {
+        const totals = {};
+        const rows = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
+        rows.forEach((ev) => {
+          const cost = Number(ev.totalCost || 0);
+          if (Array.isArray(ev.receiverUids)) ev.receiverUids.forEach((uid) => { totals[uid] = (totals[uid] || 0) + cost; });
+          if (!seenGiftEventIds.has(ev.id)) {
+            seenGiftEventIds.add(ev.id);
+            if (ev.createdAt) spawnFlyingGift(ev.ico || "🎁", `${ev.senderLabel || "User"} x${Number(ev.qty || 1)}`, Number(ev.qty || 1));
+          }
+        });
+        seatGiftTotals = totals;
+        renderSeats();
+        giftLiveBanner.innerHTML = rows.length ? rows.slice(0, 5).map((ev) => `<div>🎁 <strong>${esc(ev.senderLabel || "User")}</strong> → <strong>${esc(ev.targetsLabel || "Room")}</strong>: ${esc(ev.ico || "🪙")} ${esc(ev.giftName || "Gift")} <strong>x${Number(ev.qty || 1)}</strong></div>`).join("") : `<span>🎁 এখনো কোনো গিফট পাঠানো হয়নি।</span>`;
       }, () => {});
       if (currentUser) {
         setDoc(doc(db, "rooms", activeRoomId, "viewers", currentUser.uid), { uid: currentUser.uid, lastSeenMs: Date.now() }, { merge: true }).catch(() => {});
@@ -1049,13 +1094,17 @@
 
     async function toggleSeat(seatIndex) {
       if (!currentUser) return; if (!isFaceVerified) return openFaceGate();
+      if (seatIndex === 0 && !canUseHostSeat()) return setMsg("Host Seat শুধু বোর্ডের হোস্ট ব্যবহার করতে পারবে।");
       const ref = doc(db, "rooms", activeRoomId);
       await runTransaction(db, async (tx) => {
-        const seats = (await tx.get(ref)).data()?.seats ? [...(await tx.get(ref)).data().seats] : Array(21).fill(null);
+        const docSnap = await tx.get(ref), d = docSnap.exists() ? docSnap.data() : {};
+        const seats = Array.isArray(d.seats) ? [...d.seats] : Array(21).fill(null);
+        const owner = d.ownerUid || (activeRoomId.startsWith("room_") ? activeRoomId.slice(5) : null);
+        if (seatIndex === 0 && owner && owner !== currentUser.uid) throw new Error("Host Seat শুধু বোর্ডের হোস্ট ব্যবহার করতে পারবে।");
         if (seats[seatIndex] === currentUser.uid) seats[seatIndex] = null;
         else if (!seats[seatIndex]) { for (let i = 0; i < seats.length; i++) if (seats[i] === currentUser.uid) seats[i] = null; seats[seatIndex] = currentUser.uid; }
         else { selectedReceiverUid = seats[seatIndex]; document.getElementById("giftTargetLabel").textContent = `Target: ID ${labelOfUid(selectedReceiverUid)}`; return; }
-        tx.set(ref, { seats, updatedAt: serverTimestamp() }, { merge: true });
+        tx.set(ref, { seats, ownerUid: owner || (seatIndex === 0 ? currentUser.uid : null), updatedAt: serverTimestamp() }, { merge: true });
       });
     }
     function renderSeats() {
@@ -1064,37 +1113,58 @@
       const hostUid = seatsState[0]; if (hostUid) busy++;
       hostBtn.className = `seat-btn host ${hostUid ? "occupied" : ""} ${currentUser && hostUid === currentUser.uid ? "mine" : ""} ${seatMeta["0"]?.muted ? "muted-mic" : ""}`;
       hostBtn.textContent = seatMeta["0"]?.emoji || (hostUid ? "🎙️" : "🛋️");
-      hostBtn.onclick = () => { if (!longPressTriggered) toggleSeat(0); }; bindSeatPress(hostBtn, 0);
-      document.getElementById("hostSeatLabel").textContent = hostUid ? `1 • ${labelOfUid(hostUid)}` : "1";
+      hostBtn.onclick = () => { if (!longPressTriggered) toggleSeat(0).catch((e) => setMsg(e.message)); }; bindSeatPress(hostBtn, 0);
+      document.getElementById("hostSeatLabel").textContent = hostUid ? `Host Seat • ID ${labelOfUid(hostUid)}` : "Host Seat";
+      document.getElementById("hostGiftSub").textContent = `🎁 ${Number(seatGiftTotals[hostUid] || 0).toLocaleString()}`;
       for (let i = 1; i < 21; i++) {
         const uid = seatsState[i]; if (uid) busy++;
         const cell = document.createElement("div"); cell.className = "seat-cell";
         const btn = document.createElement("div");
         btn.className = `seat-btn ${uid ? "occupied" : ""} ${currentUser && uid === currentUser.uid ? "mine" : ""} ${seatMeta[String(i)]?.muted ? "muted-mic" : ""}`;
         btn.textContent = seatMeta[String(i)]?.emoji || (uid ? "🎙️" : "🛋️");
-        btn.onclick = () => { if (!longPressTriggered) toggleSeat(i); }; bindSeatPress(btn, i);
-        const lbl = document.createElement("div"); lbl.className = "seat-label"; lbl.textContent = uid ? `${i + 1} • ${labelOfUid(uid)}` : `${i + 1}`;
-        cell.append(btn, lbl); grid.append(cell);
+        btn.onclick = () => { if (!longPressTriggered) toggleSeat(i).catch((e) => setMsg(e.message)); }; bindSeatPress(btn, i);
+        const lbl = document.createElement("div"); lbl.className = "seat-label"; lbl.textContent = uid ? `S${i + 1} • ${labelOfUid(uid)}` : `S${i + 1}`;
+        const gSub = document.createElement("div"); gSub.className = "seat-gift-sub"; gSub.textContent = `🎁 ${Number(seatGiftTotals[uid] || 0).toLocaleString()}`;
+        cell.append(btn, lbl, gSub); grid.append(cell);
       }
       document.getElementById("occupiedBadge").textContent = `${busy} / 21 Seats`;
       const entries = seatsState.map((uid, idx) => uid ? { idx, uid } : null).filter(Boolean), listEl = document.getElementById("seatUsersList");
-      listEl.innerHTML = entries.length ? entries.map((e) => `<div class="seat-board"><div class="row"><span style="font-size:12px;"><strong>S${e.idx + 1}</strong>: ID ${esc(labelOfUid(e.uid))}</span>${currentUser && e.uid !== currentUser.uid ? `<button type="button" class="btn btn-soft toggle-follow-btn" data-uid="${esc(e.uid)}">${followingSet.has(e.uid) ? "Following" : "Follow"}</button>` : ""}</div></div>`).join("") : `<span class="muted">No user on seats.</span>`;
+      listEl.innerHTML = entries.length ? entries.map((e) => `<div class="seat-board"><div class="row"><span style="font-size:12px;"><strong>${e.idx === 0 ? "Host Seat" : `S${e.idx + 1}`}</strong>: ID ${esc(labelOfUid(e.uid))} • 🎁 ${Number(seatGiftTotals[e.uid] || 0).toLocaleString()}</span>${currentUser && e.uid !== currentUser.uid ? `<button type="button" class="btn btn-soft toggle-follow-btn" data-uid="${esc(e.uid)}">${followingSet.has(e.uid) ? "Following" : "Follow"}</button>` : ""}</div></div>`).join("") : `<span class="muted">No user on seats.</span>`;
       listEl.querySelectorAll(".toggle-follow-btn").forEach((b) => (b.onclick = () => setDoc(doc(db, "users", currentUser.uid, "following", b.dataset.uid), { active: !followingSet.has(b.dataset.uid), updatedAt: serverTimestamp() }, { merge: true })));
     }
     document.getElementById("leaveSeatBtn").onclick = async () => { if (currentUser) { const idx = seatsState.indexOf(currentUser.uid); if (idx >= 0) await micDownSeat(idx); } };
     document.getElementById("clearSeatsBtn").onclick = async () => { if (currentUser && seatsState[0] === currentUser.uid) await setDoc(doc(db, "rooms", activeRoomId), { seats: Array(21).fill(null), seatMeta: {} }, { merge: true }); };
-    document.getElementById("stageChatForm").onsubmit = async (e) => { e.preventDefault(); if (!currentUser) return setMsg("আগে লগইন করুন।"); const inp = document.getElementById("stageChatInput"), text = inp.value.trim(); if (!text) return; inp.value = ""; await addDoc(collection(db, "roomMessages"), { roomId: activeRoomId, uid: currentUser.uid, shortId: myShortId || "", text, createdAt: serverTimestamp() }); };
+    document.getElementById("stageChatForm").onsubmit = async (e) => {
+      e.preventDefault();
+      if (!currentUser) return setMsg("আগে লগইন করুন।");
+      if (!seatsState.includes(currentUser.uid)) return setMsg("মেসেজ করতে আগে সিটে বসুন।");
+      const inp = document.getElementById("stageChatInput"), text = inp.value.trim();
+      if (!text) return; inp.value = "";
+      await addDoc(collection(db, "roomMessages"), { roomId: activeRoomId, uid: currentUser.uid, shortId: myShortId || "", text, createdAt: serverTimestamp() });
+    };
 
-    // Store, Withdraw, Gift
+    // Store, Withdraw (with Name), Gift
     document.querySelectorAll(".pack-btn").forEach((b) => (b.onclick = () => { document.querySelectorAll(".pack-btn").forEach((x) => x.classList.remove("active")); b.classList.add("active"); selectedPack = { coins: Number(b.dataset.coins), bdt: Number(b.dataset.bdt) }; }));
-    document.getElementById("submitRechargeBtn").onclick = async () => { if (!currentUser) return; const trxId = document.getElementById("rechargeTrxId").value.trim(); if (!trxId) return setMsg("TrxID দিন।"); await addDoc(collection(db, "rechargeRequests"), { uid: currentUser.uid, method: document.getElementById("rechargeMethod").value, coins: selectedPack.coins, bdt: selectedPack.bdt, trxId, status: "pending", createdAt: serverTimestamp() }); document.getElementById("rechargeTrxId").value = ""; setMsg("Recharge submitted."); };
+    document.getElementById("submitRechargeBtn").onclick = async () => {
+      if (!currentUser) return;
+      const senderName = document.getElementById("rechargeSenderName").value.trim();
+      const trxId = document.getElementById("rechargeTrxId").value.trim();
+      if (!senderName) return setMsg("আপনার নাম দিন।");
+      if (!trxId) return setMsg("TrxID দিন।");
+      await addDoc(collection(db, "rechargeRequests"), { uid: currentUser.uid, senderName, method: document.getElementById("rechargeMethod").value, coins: selectedPack.coins, bdt: selectedPack.bdt, trxId, status: "pending", createdAt: serverTimestamp() });
+      document.getElementById("rechargeSenderName").value = ""; document.getElementById("rechargeTrxId").value = "";
+      setMsg("Recharge submitted.");
+    };
     document.getElementById("submitWithdrawBtn").onclick = async () => {
       if (!currentUser || approvedRechargeCount < 1) return setMsg("উত্তোলনের শর্ত পূরণ হয়নি।");
+      const holderName = document.getElementById("withdrawHolderName").value.trim();
       const pts = Number(document.getElementById("withdrawPoints").value || 0), acc = document.getElementById("withdrawAccount").value.trim(), wPass = document.getElementById("withdrawPassInput").value;
+      if (!holderName) return setMsg("আপনার নাম দিন।");
       if (pts < MIN_WITHDRAW_PTS || !acc || (await sha256Hex(wPass)) !== withdrawPassHashSaved) return setMsg("তথ্য/পাসওয়ার্ড যাচাই করুন।");
       const uRef = doc(db, "users", currentUser.uid);
-      await runTransaction(db, async (tx) => { const cur = Number((await tx.get(uRef)).data()?.hostPoints ?? 0); if (cur < pts) throw new Error("Insufficient points."); tx.set(uRef, { hostPoints: cur - pts }, { merge: true }); writeLedgerTx(tx, currentUser.uid, { type: "withdraw", wallet: "hostPoints", delta: -pts, balanceAfter: cur - pts, note: acc }); });
-      await addDoc(collection(db, "withdrawRequests"), { uid: currentUser.uid, method: document.getElementById("withdrawMethod").value, account: acc, points: pts, status: "pending", createdAt: serverTimestamp() });
+      await runTransaction(db, async (tx) => { const cur = Number((await tx.get(uRef)).data()?.hostPoints ?? 0); if (cur < pts) throw new Error("Insufficient points."); tx.set(uRef, { hostPoints: cur - pts }, { merge: true }); writeLedgerTx(tx, currentUser.uid, { type: "withdraw", wallet: "hostPoints", delta: -pts, balanceAfter: cur - pts, note: `${holderName} • ${acc}` }); });
+      await addDoc(collection(db, "withdrawRequests"), { uid: currentUser.uid, holderName, method: document.getElementById("withdrawMethod").value, account: acc, points: pts, status: "pending", createdAt: serverTimestamp() });
+      document.getElementById("withdrawHolderName").value = "";
       setMsg("Withdraw requested.");
     };
 
@@ -1131,7 +1201,7 @@
             tx.set(sRef, { coins: nextCoins, vipExp: Number(sData.vipExp ?? 0) + total }, { merge: true });
             writeLedgerTx(tx, currentUser.uid, { type: "gift_sent", wallet: "coins", delta: -total, balanceAfter: nextCoins, note: `${senderLabel} → ${targetsLabel}: ${active.name} x${selectedGiftMult}` });
             for (const uid of receivers) { const rRef = doc(db, "users", uid), rSnap = await tx.get(rRef); if (rSnap.exists()) { const nextPts = Number(rSnap.data().hostPoints ?? 0) + perR; tx.set(rRef, { hostPoints: nextPts }, { merge: true }); writeLedgerTx(tx, uid, { type: "gift_recv", wallet: "hostPoints", delta: perR, balanceAfter: nextPts, note: `From ${senderLabel}` }); } }
-            tx.set(doc(collection(db, "giftEvents")), { roomId: activeRoomId, senderUid: currentUser.uid, senderLabel, targetsLabel, giftName: active.name, ico: active.ico, qty: selectedGiftMult * receivers.length, totalCost: total, createdAt: serverTimestamp() });
+            tx.set(doc(collection(db, "giftEvents")), { roomId: activeRoomId, senderUid: currentUser.uid, receiverUids: receivers, senderLabel, targetsLabel, giftName: active.name, ico: active.ico, qty: selectedGiftMult * receivers.length, totalCost: total, createdAt: serverTimestamp() });
           });
           spawnFlyingGift(active.ico, `${senderLabel} → x${selectedGiftMult * receivers.length}`, selectedGiftMult);
           setMsg(`Sent ${active.name} x${selectedGiftMult}`); renderGiftCatalog();
