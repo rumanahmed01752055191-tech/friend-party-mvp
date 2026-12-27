@@ -33,7 +33,6 @@
 
     .live-ticker-bar { margin: 0 0 10px; padding: 8px 12px; border-radius: 12px; background: linear-gradient(90deg, rgba(124,58,237,0.25), rgba(255,46,99,0.22)); border: 1px solid rgba(255,255,255,0.14); color: #f8fafc; font-size: 12px; font-weight: 700; overflow: hidden; white-space: nowrap; }
     .live-ticker-track { display: inline-block; padding-left: 100%; animation: tickerScroll 24s linear infinite; }
-    .live-ticker-track span { margin-right: 28px; }
     @keyframes tickerScroll { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
 
     .windrama-stage { position: relative; background: #05070e; border-radius: 18px; overflow: hidden; border: 1px solid rgba(255,255,255,0.14); aspect-ratio: 9 / 14; max-height: 560px; margin: 0 auto 10px; }
@@ -58,50 +57,11 @@
     .drama-break-card { width: 100%; max-width: 420px; background: #0f172a; color: #fff; border-radius: 18px; padding: 16px; border: 1px solid rgba(255,255,255,0.16); }
 
     .avatar-img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 2px solid #7c3aed; background: #1e293b; }
-    .gift-user-avatar { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; border: 1.5px solid #a78bfa; }
-    .party-stage { background: radial-gradient(circle at top, #1d4ed8 0%, #0f172a 65%, #020617 100%); color: #fff; border-radius: 18px; padding: 14px; margin-bottom: 12px; border: 1px solid rgba(255,255,255,0.14); }
-    .viewer-pill { background: rgba(15,23,42,0.72); color: #f8fafc; border: 1px solid rgba(255,255,255,0.22); border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
-    .viewer-list-box { margin-top: 8px; background: rgba(2,6,23,0.65); border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; padding: 8px; display: none; flex-direction: column; gap: 6px; max-height: 150px; overflow-y: auto; }
-    .viewer-list-box.open { display: flex; }
-    .viewer-chip { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #e2e8f0; background: rgba(255,255,255,0.06); padding: 5px 8px; border-radius: 8px; }
-    .host-wrap { display: flex; flex-direction: column; align-items: center; margin: 10px 0 14px; }
-    .seats-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
-    .seat-cell { display: flex; flex-direction: column; align-items: center; gap: 3px; }
-    .seat-btn { width: 52px; height: 52px; border-radius: 50%; background: rgba(255,255,255,0.12); border: 2px solid rgba(255,255,255,0.3); display: flex; align-items: center; justify-content: center; font-size: 20px; cursor: pointer; overflow: hidden; padding: 0; color: #fff; user-select: none; -webkit-user-select: none; }
-    .seat-btn.host { width: 68px; height: 68px; font-size: 26px; border-color: #fbbf24; }
-    .seat-btn.occupied { background: rgba(124,58,237,0.45); border-color: #c4b5fd; }
-    .seat-btn.mine { border-color: #4ade80; box-shadow: 0 0 0 2px rgba(74,222,128,0.35); }
-    .seat-btn.muted-mic { border-color: #f87171 !important; box-shadow: 0 0 0 2px rgba(248,113,113,0.35); }
-    .seat-label { font-size: 11px; color: #f8fafc; font-weight: 700; text-align: center; }
-    .seat-gift-sub { font-size: 10px; color: #fde047; text-align: center; }
+    .seat-btn { width: 52px; height: 52px; border-radius: 50%; background: rgba(255,255,255,0.12); border: 2px solid rgba(255,255,255,0.3); display: flex; align-items: center; justify-content: center; font-size: 20px; cursor: pointer; overflow: hidden; padding: 0; color: #fff; }
     .seat-board { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
-    .chat-box { background: #f9fafb; border: 1px solid var(--border); border-radius: 12px; padding: 8px; max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
-    .chat-item { background: #fff; border: 1px solid #eef2f7; border-radius: 10px; padding: 6px 8px; font-size: 12px; }
-    .chat-meta { display: flex; justify-content: space-between; gap: 6px; font-size: 11px; color: var(--muted); }
-    .mini-feed { background: rgba(2,6,23,0.55); border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; padding: 8px; max-height: 110px; overflow-y: auto; font-size: 12px; margin-top: 10px; }
-
-    .gift-fly-layer { position: fixed; inset: 0; pointer-events: none; z-index: 1200; overflow: hidden; }
-    .flying-gift { position: absolute; bottom: 90px; font-size: 32px; font-weight: 800; color: #fff; text-shadow: 0 6px 18px rgba(0,0,0,0.65); animation: giftFlyUp 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards; white-space: nowrap; }
-    @keyframes giftFlyUp {
-      0% { transform: translateY(0) scale(0.7); opacity: 0; }
-      18% { opacity: 1; transform: translateY(-40px) scale(1.15); }
-      100% { transform: translateY(-420px) scale(1.35); opacity: 0; }
-    }
-    .gift-live-banner { margin-top: 8px; background: rgba(15,23,42,0.85); border: 1px solid rgba(251,191,36,0.45); color: #fef08a; border-radius: 12px; padding: 8px 10px; font-size: 12px; font-weight: 700; display: flex; flex-direction: column; gap: 4px; }
-
-    .seat-sheet-backdrop { position: fixed; inset: 0; background: rgba(2,6,23,0.65); z-index: 1100; display: none; align-items: flex-end; justify-content: center; }
-    .seat-sheet-backdrop.open { display: flex; }
-    .seat-sheet { width: 100%; max-width: 680px; background: #0f172a; color: #f8fafc; border-radius: 22px 22px 0 0; padding: 14px 14px 28px; border-top: 1px solid rgba(255,255,255,0.16); }
-    .seat-emoji-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 10px 0 14px; }
-    .seat-emoji-pick { background: #1e293b; border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; padding: 8px 0; font-size: 20px; cursor: pointer; }
-    .seat-actions-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-
     .wallet-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
     .wallet-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
     .wallet-num { font-size: 20px; font-weight: 800; margin-top: 4px; }
-    .vip-card { background: linear-gradient(135deg, #1e1b4b, #312e81); color: #fff; border-radius: 16px; padding: 14px; margin-bottom: 12px; }
-    .vip-progress-track { width: 100%; height: 8px; border-radius: 999px; background: rgba(255,255,255,0.18); overflow: hidden; margin-top: 8px; }
-    .vip-progress-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #fbbf24, #ec4899, #38bdf8); transition: width 0.25s ease; }
     .pack-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
     .pack-btn { border: 1px solid var(--border); background: #f9fafb; border-radius: 12px; padding: 10px; text-align: left; cursor: pointer; font-weight: 700; font-size: 12px; }
     .pack-btn.active { border-color: var(--primary); background: #ede9fe; color: #4c1d95; }
@@ -118,34 +78,9 @@
     .face-gate { position: fixed; inset: 0; background: rgba(2,6,23,0.92); z-index: 999; display: none; align-items: center; justify-content: center; padding: 14px; }
     .face-gate.open { display: flex; }
     .face-card { width: 100%; max-width: 420px; background: #fff; color: #111827; border-radius: 18px; padding: 16px; }
-    .face-box { position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden; background: #0f172a; border: 2px solid #7c3aed; margin: 10px 0; }
-    .face-box video, .face-box img { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
-    .face-oval { position: absolute; inset: 12% 24%; border: 2px dashed rgba(255,255,255,0.85); border-radius: 50%; pointer-events: none; }
-    .gift-sheet-backdrop { position: fixed; inset: 0; background: rgba(2,6,23,0.55); z-index: 60; display: none; align-items: flex-end; justify-content: center; }
-    .gift-sheet-backdrop.open { display: flex; }
-    .gift-sheet { width: 100%; max-width: 680px; background: #14161f; color: #f8fafc; border-radius: 22px 22px 0 0; padding: 12px 12px 44px; max-height: 86vh; overflow-y: auto; }
-    .gift-top-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .gift-target-pill { background: #262a36; color: #f8fafc; border: 1px solid rgba(255,255,255,0.14); border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .gift-target-pill.active { background: #7c3aed; border-color: #a78bfa; }
-    .gift-tabs { display: flex; gap: 16px; margin-top: 10px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 8px; overflow-x: auto; }
-    .gift-tab { background: none; border: none; color: #9ca3af; font-weight: 700; font-size: 14px; cursor: pointer; white-space: nowrap; }
-    .gift-tab.active { color: #fff; }
-    .gift-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
-    .gift-tile { position: relative; background: #1c1f2b; border: 1.5px solid transparent; border-radius: 14px; padding: 8px 5px 0; text-align: center; cursor: pointer; overflow: hidden; }
-    .gift-tile.selected { border-color: #8b5cf6; background: #242138; }
-    .gift-tile .ico { font-size: 24px; display: block; }
-    .gift-tile .name { font-size: 11px; color: #e5e7eb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .gift-tile .cost { font-size: 11px; color: #fbbf24; margin: 2px 0 6px; font-weight: 700; }
-    .mult-badge { position: absolute; top: 0; right: 0; background: #ec4899; color: #fff; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 0 12px 0 10px; }
-    .gift-send-btn { width: 100%; border: none; padding: 7px 0; font-size: 12px; font-weight: 800; color: #fff; background: linear-gradient(90deg, #6366f1, #a855f7); cursor: pointer; }
-    .mult-menu { position: fixed; z-index: 80; background: #1f2433; border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; padding: 6px; display: none; flex-direction: column; gap: 4px; }
-    .mult-menu.open { display: flex; }
-    .mult-menu button { background: #2b3145; color: #fff; border: none; border-radius: 8px; padding: 7px 10px; font-weight: 700; font-size: 12px; cursor: pointer; text-align: left; }
   </style>
 </head>
 <body>
-  <div id="giftFlyLayer" class="gift-fly-layer"></div>
-
   <div class="app-wrap">
     <div class="topbar">
       <div>
@@ -154,67 +89,25 @@
       </div>
       <div class="row" style="gap:6px;">
         <span class="badge" id="roomThemeBadge">Voice Party</span>
-        <button type="button" class="btn btn-primary" id="openGiftTopBtn">🎁 Gift</button>
+        <button type="button" class="btn btn-primary" data-open="dramaView">🎬 Drama</button>
       </div>
     </div>
 
-    <div class="live-ticker-bar" id="liveTickerBar" aria-live="polite">
-      <div id="liveFinanceTicker" class="live-ticker-track"></div>
+    <div class="live-ticker-bar" id="liveTickerBar">
+      <div id="liveFinanceTicker" class="live-ticker-track">
+        <span>✨ লাইক/ফলো করলে তখন অ্যাড আসবে না • সাইটে ফিরলে অ্যাড শো করবে • অ্যাড দেখলে তবেই +5 Points যোগ হবে</span>
+      </div>
     </div>
 
     <!-- ROOM -->
     <section id="homeView" class="view active">
-      <div class="card" id="roomSwitcherCard">
-        <div class="row" style="margin-bottom:8px;">
-          <div>
-            <strong id="activeRoomLabel">Active Room: main-room</strong>
-            <div class="muted" id="activeRoomOwnerText">Public Lobby</div>
-          </div>
-          <div class="row" style="gap:6px;">
-            <button type="button" id="joinMainRoomBtn" class="btn btn-soft">Main Room</button>
-            <button type="button" id="joinMyRoomBtn" class="btn btn-primary">My Room</button>
-          </div>
-        </div>
-        <div class="row" style="gap:6px;">
-          <input id="targetRoomInput" type="text" placeholder="Enter User ID (e.g. 46457) or Room ID" style="margin:0;flex:1;" />
-          <button type="button" id="joinTargetRoomBtn" class="btn btn-primary">Enter</button>
-        </div>
-      </div>
-
-      <div class="party-stage">
+      <div class="card" style="background:radial-gradient(circle at top,#1d4ed8,#0f172a 70%);color:#fff;">
+        <h3 style="margin:0 0 6px;">Friend Party Lobby</h3>
+        <p class="muted" style="color:#e2e8f0;margin:0 0 10px;">নাটক দেখতে Drama ট্যাবে যান, আর +5 Points ফলো টাস্কের জন্য Tasks ট্যাব খুলুন।</p>
         <div class="row">
-          <div class="row" style="gap:6px;">
-            <span class="badge" id="occupiedBadge">0 / 21 Seats</span>
-            <button type="button" class="viewer-pill" id="liveViewerBtn">👁️ <span id="liveViewerCount">0</span> Viewers</button>
-          </div>
-          <div class="row" style="gap:6px;">
-            <button type="button" class="btn btn-soft" id="leaveSeatBtn">Leave Seat</button>
-            <button type="button" class="btn btn-danger" id="clearSeatsBtn">Clear All</button>
-          </div>
+          <button type="button" class="btn btn-primary" data-open="dramaView">Open Drama</button>
+          <button type="button" class="btn btn-soft" data-open="tasksView">Social Tasks (+5)</button>
         </div>
-        <div class="host-wrap">
-          <button type="button" class="seat-btn host" id="hostSeatBtn">🛋️</button>
-          <div class="seat-label" id="hostSeatLabel">Host Seat</div>
-          <div class="seat-gift-sub" id="hostGiftSub">🎁 0</div>
-        </div>
-        <div class="seats-grid" id="seatsGrid"></div>
-        <div id="giftLiveBanner" class="gift-live-banner"><span>🎁 এখনো কোনো গিফট পাঠানো হয়নি।</span></div>
-        <div class="mini-feed" id="miniChatFeed"></div>
-        <div id="liveViewerListBox" class="viewer-list-box"></div>
-      </div>
-
-      <div class="card">
-        <h3 style="margin:0 0 8px;">Seat Controls (Owner & Host)</h3>
-        <div id="seatUsersList" style="display:flex;flex-direction:column;gap:8px;"></div>
-      </div>
-
-      <div class="card">
-        <h3 style="margin:0 0 8px;">Room Chat (শুধু সিটে থাকলে দেখা যাবে)</h3>
-        <div class="chat-box" id="roomChatBox"></div>
-        <form id="stageChatForm" class="row" style="margin-top:8px;">
-          <input id="stageChatInput" type="text" placeholder="Say Hello..." style="margin:0;flex:1;" />
-          <button type="submit" class="btn btn-primary">Send</button>
-        </form>
       </div>
     </section>
 
@@ -250,16 +143,15 @@
         </div>
         <div class="row" style="margin:8px 0 6px;">
           <span class="badge" id="dramaCoinsBadge">0 Coins</span>
-          <span class="muted" style="color:#cbd5e1;" id="dramaCatalogCount">60 Episodes Ready</span>
+          <span class="muted" style="color:#cbd5e1;" id="dramaCatalogCount">Ready</span>
         </div>
-        <div id="dramaErrorText" class="muted" style="color:#fda4af;display:none;margin-bottom:6px;"></div>
         <div class="ep-row" id="dramaEpisodesBar"></div>
       </div>
 
       <div class="card">
         <div class="row">
-          <h3 style="margin:0;">WinDrama Series (10 × 6 = 60 Ep)</h3>
-          <span class="badge">Vertical Feed</span>
+          <h3 style="margin:0;">Drama Series</h3>
+          <span class="badge">Mid-roll 2–3x</span>
         </div>
         <div class="drama-grid" id="dramaSeriesGrid"></div>
       </div>
@@ -270,25 +162,9 @@
       <div class="card" style="border-color:#7c3aed;">
         <div class="row" style="margin-bottom:8px;">
           <h3 style="margin:0;">Social Follow Tasks (+5 Points প্রতিটি)</h3>
-          <span class="badge">ফিরে এলে অ্যাড → Claim</span>
+          <span class="badge">ফিরলে অ্যাড → Claim</span>
         </div>
         <div id="socialFollowListBox" style="display:flex;flex-direction:column;gap:8px;"></div>
-      </div>
-
-      <div class="card">
-        <div class="row" style="margin-bottom:8px;">
-          <h3 style="margin:0;">Daily Tasks (একটার পর একটা চালু হবে)</h3>
-          <span class="badge" id="dailyDayBadge">Day: -</span>
-        </div>
-        <div id="tasksListBox" style="display:flex;flex-direction:column;gap:8px;">
-          <div class="row seat-board" data-task-row="daily_checkin"><div><strong>1. Daily Check-in</strong><div class="muted">+150 coins • <span class="task-status">🔒 Locked</span></div></div><div class="row" style="gap:6px;"><button type="button" class="btn btn-soft task-go-btn" data-go-task="daily_checkin">Go (1h)</button><button type="button" class="btn btn-primary task-claim-btn" data-task="daily_checkin" data-wallet="coins" data-amount="150" disabled>🔒 Claim</button></div></div>
-          <div class="row seat-board" data-task-row="host_bonus_24h"><div><strong>2. Room Host Bonus</strong><div class="muted">+200 pts • Host Seat • <span class="task-status">🔒 Locked</span></div></div><div class="row" style="gap:6px;"><button type="button" class="btn btn-soft task-go-btn" data-go-task="host_bonus_24h">Go (1h)</button><button type="button" class="btn btn-primary task-claim-btn" data-task="host_bonus_24h" data-wallet="hostPoints" data-amount="200" disabled>🔒 Claim</button></div></div>
-          <div class="row seat-board" data-task-row="voice_warmup_24h"><div><strong>3. Voice Seat Warmup</strong><div class="muted">+100 coins • Any Seat • <span class="task-status">🔒 Locked</span></div></div><div class="row" style="gap:6px;"><button type="button" class="btn btn-soft task-go-btn" data-go-task="voice_warmup_24h">Go (1h)</button><button type="button" class="btn btn-primary task-claim-btn" data-task="voice_warmup_24h" data-wallet="coins" data-amount="100" disabled>🔒 Claim</button></div></div>
-          <div class="row seat-board" data-task-row="social_share_24h"><div><strong>4. Social Share Task</strong><div class="muted">+200 coins • Share + 1h • <span class="task-status">🔒 Locked</span></div></div><div class="row" style="gap:6px;"><button type="button" class="btn btn-soft task-go-btn" data-go-task="social_share_24h">Go (1h)</button><button type="button" class="btn btn-primary task-claim-btn" data-task="social_share_24h" data-wallet="coins" data-amount="200" disabled>🔒 Claim</button></div></div>
-          <div class="row seat-board" data-task-row="gift_boost_24h"><div><strong>5. Gift Sender Boost</strong><div class="muted">+150 coins • 1+ Gift • <span class="task-status">🔒 Locked</span></div></div><div class="row" style="gap:6px;"><button type="button" class="btn btn-soft task-go-btn" data-go-task="gift_boost_24h">Go (1h)</button><button type="button" class="btn btn-primary task-claim-btn" data-task="gift_boost_24h" data-wallet="coins" data-amount="150" disabled>🔒 Claim</button></div></div>
-          <div class="row seat-board" data-task-row="chat_streak_24h"><div><strong>6. Room Chat Streak</strong><div class="muted">+100 coins • 1+ Chat • <span class="task-status">🔒 Locked</span></div></div><div class="row" style="gap:6px;"><button type="button" class="btn btn-soft task-go-btn" data-go-task="chat_streak_24h">Go (1h)</button><button type="button" class="btn btn-primary task-claim-btn" data-task="chat_streak_24h" data-wallet="coins" data-amount="100" disabled>🔒 Claim</button></div></div>
-          <div class="row seat-board" data-task-row="vip_loyalty_24h"><div><strong>7. VIP Loyalty Check</strong><div class="muted">+50 pts • 5,000+ EXP • <span class="task-status">🔒 Locked</span></div></div><div class="row" style="gap:6px;"><button type="button" class="btn btn-soft task-go-btn" data-go-task="vip_loyalty_24h">Go (1h)</button><button type="button" class="btn btn-primary task-claim-btn" data-task="vip_loyalty_24h" data-wallet="hostPoints" data-amount="50" disabled>🔒 Claim</button></div></div>
-        </div>
       </div>
     </section>
 
@@ -300,11 +176,8 @@
         <div class="pack-grid" id="packGrid">
           <button type="button" class="pack-btn active" data-coins="70000" data-bdt="120">70,000 Coins<br><span class="muted">120 BDT</span></button>
           <button type="button" class="pack-btn" data-coins="200000" data-bdt="350">200,000 Coins<br><span class="muted">350 BDT</span></button>
-          <button type="button" class="pack-btn" data-coins="500000" data-bdt="750">500,000 Coins<br><span class="muted">750 BDT</span></button>
-          <button type="button" class="pack-btn" data-coins="1000000" data-bdt="1450">1,000,000 Coins<br><span class="muted">1,450 BDT</span></button>
         </div>
         <input id="rechargeSenderName" type="text" placeholder="আপনার নাম (Deposit Name)" />
-        <select id="rechargeMethod"><option value="bKash">bKash</option><option value="Nagad">Nagad</option><option value="Rocket">Rocket</option></select>
         <input id="rechargeTrxId" type="text" placeholder="Transaction ID (TrxID)" />
         <button type="button" class="btn btn-green" id="submitRechargeBtn" style="margin-top:10px;">Submit Recharge</button>
       </div>
@@ -315,19 +188,13 @@
       <div class="card">
         <div class="row">
           <div class="row" style="gap:10px;">
-            <img id="myAvatarImg" class="avatar-img" src="" alt="My Avatar" style="display:none;" />
-            <div id="myAvatarFallback" class="seat-btn" style="width:44px;height:44px;font-size:18px;">🙂</div>
+            <div class="seat-btn" style="width:44px;height:44px;font-size:18px;">🙂</div>
             <div>
               <strong id="myPhoneLabel" style="cursor:pointer;">Phone: -</strong>
               <div class="muted" id="myUidLabel" style="cursor:pointer;">ID: -</div>
             </div>
           </div>
-          <div class="row" style="gap:6px;">
-            <label class="btn btn-soft" for="avatarFileInput" style="margin:0;">Photo</label>
-            <input id="avatarFileInput" type="file" accept="image/*" style="display:none;" />
-            <span class="tag vip" id="meVipTag">VIP1</span>
-            <button type="button" class="btn btn-soft" id="logoutBtn">Logout</button>
-          </div>
+          <button type="button" class="btn btn-soft" id="logoutBtn">Logout</button>
         </div>
       </div>
 
@@ -348,68 +215,9 @@
         <button type="button" class="btn btn-green" id="saveSocialLinksBtn" style="margin-top:8px;">Save Social Links</button>
       </div>
 
-      <div class="card" id="adminFinanceCard" style="display:none;border-color:#0ea5e9;">
-        <div class="row" style="margin-bottom:8px;">
-          <h3 style="margin:0;">💳 Admin: Deposit & Withdraw</h3>
-          <div class="row" style="gap:6px;">
-            <button type="button" class="btn btn-soft" id="adminFilterPendingBtn">Pending</button>
-            <button type="button" class="btn btn-soft" id="adminFilterAllBtn">All</button>
-            <button type="button" class="btn btn-soft" id="toggleTickerAdminBtn">Ticker On/Off</button>
-          </div>
-        </div>
-        <h4 style="margin:8px 0 6px;">Deposit / Recharge Requests</h4>
-        <div id="adminRechargeList" style="display:flex;flex-direction:column;gap:8px;"></div>
-        <h4 style="margin:14px 0 6px;">Withdraw Requests</h4>
-        <div id="adminWithdrawList" style="display:flex;flex-direction:column;gap:8px;"></div>
-      </div>
-
-      <div class="vip-card">
-        <div class="row">
-          <div><strong id="vipLevelTitle">VIP 1 / 50</strong><div class="muted" id="vipPerkText" style="color:#e0e7ff;">Basic Badge</div></div>
-          <button type="button" class="btn btn-soft" data-open="storeView">Upgrade</button>
-        </div>
-        <div class="vip-progress-track"><div id="vipProgressBar" class="vip-progress-fill"></div></div>
-        <div class="row" style="margin-top:6px;font-size:12px;color:#c7d2fe;"><span id="vipExpText">EXP: 0</span><span id="vipNextText">VIP 2: 5,000</span></div>
-        <select id="vipLevelInspect" style="margin-top:8px;"></select>
-      </div>
-
       <div class="wallet-2">
         <div class="wallet-box"><div class="muted">Coins</div><div class="wallet-num" id="coinsVal">0</div></div>
-        <div class="wallet-box"><div class="muted">Host Points (10k = $1)</div><div class="wallet-num" id="hostPointsVal">0</div></div>
-      </div>
-
-      <div class="card">
-        <h3 style="margin:0 0 8px;">Withdraw (Min 100,000 pts = $10)</h3>
-        <input id="withdrawHolderName" type="text" placeholder="আপনার নাম (Withdraw Name)" />
-        <select id="withdrawMethod"><option value="bKash">bKash</option><option value="Nagad">Nagad</option><option value="Rocket">Rocket</option></select>
-        <input id="withdrawAccount" type="text" placeholder="Receiving Wallet Number" />
-        <input id="withdrawPoints" type="number" placeholder="Points (min 100000)" min="100000" step="10000" />
-        <input id="withdrawPassInput" type="password" placeholder="Separate Withdraw Password" />
-        <button type="button" class="btn btn-green" id="submitWithdrawBtn" style="margin-top:10px;">Request Withdraw</button>
-      </div>
-
-      <div class="card" id="myDepositHistoryCard">
-        <div class="row" style="margin-bottom:8px;"><h3 style="margin:0;">Deposit History</h3><span class="badge" id="myDepositCountBadge">0</span></div>
-        <div id="myDepositHistoryList" style="display:flex;flex-direction:column;gap:6px;"></div>
-      </div>
-
-      <div class="card" id="myWithdrawHistoryCard">
-        <div class="row" style="margin-bottom:8px;"><h3 style="margin:0;">Withdraw History</h3><span class="badge" id="myWithdrawCountBadge">0</span></div>
-        <div id="myWithdrawHistoryList" style="display:flex;flex-direction:column;gap:6px;"></div>
-      </div>
-
-      <div class="card">
-        <div class="row" style="margin-bottom:8px;"><h3 style="margin:0;">Following</h3><span class="badge" id="followingCountBadge">0</span></div>
-        <div id="followingList" style="display:flex;flex-direction:column;gap:6px;"></div>
-      </div>
-
-      <div class="card">
-        <div class="row" style="margin-bottom:8px;"><h3 style="margin:0;">Coin & Points Ledger</h3><span id="ledgerCountBadge" class="badge">0</span></div>
-        <div class="row" style="gap:8px;margin-bottom:8px;font-size:12px;">
-          <span class="tag" style="background:#dcfce7;color:#166534;">In: <strong id="ledgerTotalIn">0</strong></span>
-          <span class="tag" style="background:#fee2e2;color:#991b1b;">Out: <strong id="ledgerTotalOut">0</strong></span>
-        </div>
-        <div id="coinLedgerList" class="chat-box" style="max-height:240px;"></div>
+        <div class="wallet-box"><div class="muted">Host Points (5/Follow)</div><div class="wallet-num" id="hostPointsVal">0</div></div>
       </div>
     </section>
   </div>
@@ -422,7 +230,7 @@
     <button type="button" class="nav-btn" data-open="meView">Me</button>
   </nav>
 
-  <!-- DRAMA MID-ROLL / SOCIAL RETURN AD MODAL -->
+  <!-- AD BREAK MODAL -->
   <div id="dramaBreakModal" class="drama-break-modal">
     <div class="drama-break-card">
       <div class="row" style="margin-bottom:8px;">
@@ -441,10 +249,12 @@
   <div id="authGateModal" class="face-gate open">
     <div class="face-card">
       <div class="row"><h3 id="authModalTitle" style="margin:0;">Phone Login</h3><span class="badge">Friend Party</span></div>
-      <div class="seg-2" style="margin-top:10px;"><button type="button" class="seg-btn active" id="tabLoginBtn">Login</button><button type="button" class="seg-btn" id="tabRegisterBtn">Register</button></div>
+      <div class="seg-2" style="margin-top:10px;">
+        <button type="button" class="seg-btn active" id="tabLoginBtn">Login</button>
+        <button type="button" class="seg-btn" id="tabRegisterBtn">Register</button>
+      </div>
       <input id="authPhoneInput" type="tel" placeholder="Mobile Number (e.g. 017XXXXXXXX)" />
       <input id="authPassInput" type="password" placeholder="Login Password (min 6 chars)" />
-      <div id="registerExtraFields" style="display:none;"><input id="authWithdrawPassInput" type="password" placeholder="Separate Withdraw Password (min 4 chars)" /></div>
       <button id="authSubmitBtn" type="button" class="btn btn-green" style="margin-top:10px;">Login</button>
       <p id="authModalMsg" class="muted" style="margin:8px 0 0;">Ready.</p>
     </div>
@@ -453,7 +263,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, collection, onSnapshot, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDhd1tOCTKHV_Y-TBns8-whqCqBKh4Hi-Y",
@@ -470,7 +280,7 @@
     const db = getFirestore(app);
 
     const SECRET_ADMIN_PIN = "202699";
-    let adminUnlockedSession = false, meTapCount = 0, meTapTimer = null;
+    let meTapCount = 0, meTapTimer = null;
     let currentUser = null;
 
     const SOCIAL_FOLLOW_REWARD = 5;
@@ -488,14 +298,12 @@
       instagram: "https://www.instagram.com/"
     };
 
-    // স্টেট: ফলো করতে গেলে অ্যাড দেখাবে না; ফিরে এলে অ্যাড শো করবে; অ্যাড দেখলে তবেই claimEligible হবে
     let pendingSocialPlatform = null;
     let leftForSocialAction = false;
     let socialLeftAt = 0;
     let socialAdWatchedForPlatform = {};
     let socialClaimedToday = {};
 
-    // Mid-roll state (সর্বোচ্চ ৩ বার প্রতি পর্বে)
     const MIDROLL_MAX_PER_EP = 3;
     const MIDROLL_MARKS = [0.25, 0.5, 0.75];
     let midrollShownCount = 0;
@@ -504,7 +312,6 @@
     let midrollModalOpen = false;
     let onAdCompleteCallback = null;
 
-    // Drama catalog
     let dramaSeries = [
       {
         id: "demo-1",
@@ -521,10 +328,11 @@
     let activeEpIdx = 0;
     let unlockedEpisodes = new Set(["demo-1:0", "demo-1:1"]);
 
-    const statusMsg = document.getElementById("statusMsg");
-    const setStatus = (t) => { statusMsg.textContent = t; };
+    const setStatus = (t) => {
+      const el = document.getElementById("statusMsg");
+      if (el) el.textContent = t;
+    };
 
-    // Navigation
     document.querySelectorAll("[data-open]").forEach(btn => {
       btn.addEventListener("click", () => {
         const target = btn.getAttribute("data-open");
@@ -534,7 +342,6 @@
       });
     });
 
-    // Hidden Admin PIN 202699 (5 taps on phone/id)
     function handleAdminTap() {
       meTapCount += 1;
       clearTimeout(meTapTimer);
@@ -543,10 +350,8 @@
         meTapCount = 0;
         const pin = prompt("Admin PIN:");
         if (pin === SECRET_ADMIN_PIN) {
-          adminUnlockedSession = true;
           document.getElementById("adminDramaCard").style.display = "block";
           document.getElementById("adminSocialLinksCard").style.display = "block";
-          document.getElementById("adminFinanceCard").style.display = "block";
           setStatus("Admin unlocked.");
         } else {
           alert("Wrong PIN");
@@ -556,20 +361,17 @@
     document.getElementById("myPhoneLabel").addEventListener("click", handleAdminTap);
     document.getElementById("myUidLabel").addEventListener("click", handleAdminTap);
 
-    // Auth
     let authMode = "login";
     document.getElementById("tabLoginBtn").onclick = () => {
       authMode = "login";
       document.getElementById("tabLoginBtn").classList.add("active");
       document.getElementById("tabRegisterBtn").classList.remove("active");
-      document.getElementById("registerExtraFields").style.display = "none";
       document.getElementById("authSubmitBtn").textContent = "Login";
     };
     document.getElementById("tabRegisterBtn").onclick = () => {
       authMode = "register";
       document.getElementById("tabRegisterBtn").classList.add("active");
       document.getElementById("tabLoginBtn").classList.remove("active");
-      document.getElementById("registerExtraFields").style.display = "block";
       document.getElementById("authSubmitBtn").textContent = "Register";
     };
 
@@ -589,11 +391,7 @@
         } else {
           const cred = await createUserWithEmailAndPassword(auth, phoneToEmail(phone), pass);
           await setDoc(doc(db, "users", cred.user.uid), {
-            phone,
-            coins: 2000,
-            hostPoints: 0,
-            exp: 0,
-            createdAt: serverTimestamp()
+            phone, coins: 2000, hostPoints: 0, createdAt: serverTimestamp()
           }, { merge: true });
         }
         document.getElementById("authGateModal").classList.remove("open");
@@ -620,10 +418,8 @@
         document.getElementById("hostPointsVal").textContent = d.hostPoints ?? 0;
       });
       loadSocialLinks();
-      loadDramaSeries();
     });
 
-    // ==================== AD BREAK MODAL (MID-ROLL & SOCIAL RETURN) ====================
     function openAdBreakModal({ title, desc, seconds = 5, onDone }) {
       if (midrollModalOpen) return;
       midrollModalOpen = true;
@@ -649,7 +445,11 @@
       timerEl.textContent = `${left}s`;
       modal.classList.add("open");
 
-      try { (adsbygoogle = window.adsbygoogle || []).push({}); } catch (_) {}
+      try {
+        if (window.adsbygoogle && Array.isArray(window.adsbygoogle)) {
+          window.adsbygoogle.push({});
+        }
+      } catch (_) {}
 
       const iv = setInterval(() => {
         left -= 1;
@@ -684,12 +484,10 @@
       };
     }
 
-    // ==================== SOCIAL FOLLOW (+5 PTS, NO AD ON GO, AD ON RETURN, NO CLAIM WITHOUT AD) ====================
     function renderSocialFollowList() {
       const box = document.getElementById("socialFollowListBox");
       box.innerHTML = "";
       SOCIAL_PLATFORMS.forEach(p => {
-        const url = socialLinks[p.key] || "https://www.google.com";
         const claimed = !!socialClaimedToday[p.key];
         const adWatched = !!socialAdWatchedForPlatform[p.key];
 
@@ -698,8 +496,8 @@
         row.innerHTML = `
           <div>
             <strong>${p.label}</strong>
-            <div class="muted" id="socStatus_${p.key}">
-              ${claimed ? "✅ আজকের +5 পয়েন্ট নেওয়া হয়েছে" : adWatched ? "🎬 অ্যাড দেখা হয়েছে — এখন Claim চাপুন" : "১. Follow চাপুন → ফিরে এলে অ্যাড আসবে → ২. Claim"}
+            <div class="muted">
+              ${claimed ? "✅ আজকের +5 পয়েন্ট নেওয়া হয়েছে" : adWatched ? "🎬 অ্যাড দেখা হয়েছে — এখন Claim চাপুন" : "১. Follow চাপুন → ফিরলে অ্যাড আসবে → ২. Claim"}
             </div>
           </div>
           <div class="row" style="gap:6px;">
@@ -717,20 +515,18 @@
           const key = btn.getAttribute("data-follow");
           const url = socialLinks[key];
           if (!url) return alert("লিংক সেট করা নেই।");
-          // ফলো করতে যাওয়ার সময় কোনো অ্যাড দেখাবে না
           pendingSocialPlatform = key;
           leftForSocialAction = true;
           socialLeftAt = Date.now();
           socialAdWatchedForPlatform[key] = false;
           window.open(url, "_blank", "noopener,noreferrer");
-        });
+        };
       });
 
       box.querySelectorAll("[data-claim]").forEach(btn => {
         btn.onclick = async () => {
           const key = btn.getAttribute("data-claim");
           if (socialClaimedToday[key]) return alert("আজকের পয়েন্ট নেওয়া হয়ে গেছে।");
-          // অ্যাড না দেখলে ব্যালেন্স যোগ হবে না
           if (!socialAdWatchedForPlatform[key]) {
             return alert("আগে ফলো করে সাইটে ফিরে এসে অ্যাডটি পুরোপুরি দেখুন!");
           }
@@ -741,9 +537,7 @@
               const ref = doc(db, "users", currentUser.uid);
               const snap = await tx.get(ref);
               const cur = snap.data() || {};
-              tx.set(ref, {
-                hostPoints: (cur.hostPoints || 0) + SOCIAL_FOLLOW_REWARD
-              }, { merge: true });
+              tx.set(ref, { hostPoints: (cur.hostPoints || 0) + SOCIAL_FOLLOW_REWARD }, { merge: true });
             });
             socialClaimedToday[key] = true;
             socialAdWatchedForPlatform[key] = false;
@@ -757,7 +551,6 @@
       });
     }
 
-    // সাইটে ফিরে এলে (Follow/Like করার পর) অ্যাড শো করবে
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible" && leftForSocialAction && pendingSocialPlatform) {
         const elapsed = Date.now() - socialLeftAt;
@@ -808,25 +601,20 @@
       alert("Social links saved!");
     };
 
-    // ==================== DRAMA MULTI-SOURCE PARSER & MID-ROLL ====================
     function parseVideoSource(rawUrl) {
       const url = (rawUrl || "").trim();
       const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
       if (ytMatch) return { type: "iframe", src: `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&rel=0` };
-
       if (url.includes("facebook.com") || url.includes("fb.watch")) {
         return { type: "iframe", src: `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}&show_text=false&autoplay=true` };
       }
-
       const ttMatch = url.match(/tiktok\.com\/@[^/]+\/(?:video|photo)\/(\d+)/);
       if (ttMatch) return { type: "iframe", src: `https://www.tiktok.com/player/v1/${ttMatch[1]}?autoplay=1` };
       if (url.includes("tiktok.com") || url.includes("vm.tiktok.com") || url.includes("vt.tiktok.com")) {
         return { type: "iframe", src: url };
       }
-
       const igMatch = url.match(/instagram\.com\/(?:reel|reels|p|tv)\/([A-Za-z0-9_-]+)/);
       if (igMatch) return { type: "iframe", src: `https://www.instagram.com/p/${igMatch[1]}/embed/captioned/` };
-
       return { type: "mp4", src: url };
     }
 
@@ -846,18 +634,15 @@
       midrollShownCount = 0;
       midrollMarksTriggered.clear();
       if (midrollTimer) { clearInterval(midrollTimer); midrollTimer = null; }
-      updateAdHud();
-    }
-
-    function updateAdHud() {
       document.getElementById("dramaAdProgressText").textContent =
-        `Mid-roll Ads: ${midrollShownCount}/${MIDROLL_MAX_PER_EP} • Social: +${SOCIAL_FOLLOW_REWARD} pts (Ad Required)`;
+        `Mid-roll Ads: 0/${MIDROLL_MAX_PER_EP} • Social: +${SOCIAL_FOLLOW_REWARD} pts (Ad Required)`;
     }
 
     function triggerMidrollIfAllowed() {
       if (midrollShownCount >= MIDROLL_MAX_PER_EP || midrollModalOpen) return;
       midrollShownCount += 1;
-      updateAdHud();
+      document.getElementById("dramaAdProgressText").textContent =
+        `Mid-roll Ads: ${midrollShownCount}/${MIDROLL_MAX_PER_EP} • Social: +${SOCIAL_FOLLOW_REWARD} pts (Ad Required)`;
       openAdBreakModal({
         title: `নাটকের মাঝখানে অ্যাড (${midrollShownCount}/${MIDROLL_MAX_PER_EP})`,
         desc: "অ্যাড শেষ হলে নাটক আবার চলবে।",
@@ -895,7 +680,6 @@
           videoEl.style.display = "none";
           iframeEl.style.display = "block";
           iframeEl.src = parsed.src;
-          // iframe-এর জন্য প্রতি ৩ মিনিটে সর্বোচ্চ ৩ বার mid-roll
           midrollTimer = setInterval(() => {
             if (midrollShownCount >= MIDROLL_MAX_PER_EP) { clearInterval(midrollTimer); return; }
             triggerMidrollIfAllowed();
@@ -993,14 +777,6 @@
         alert("JSON Error: " + e.message);
       }
     };
-
-    async function loadDramaSeries() {
-      try {
-        const snap = await getDoc(doc(db, "config", "dramaLoaded"));
-        if (snap.exists()) { /* optional hook */ }
-      } catch (_) {}
-      renderDrama();
-    }
 
     renderDrama();
     renderSocialFollowList();
