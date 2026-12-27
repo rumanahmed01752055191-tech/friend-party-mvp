@@ -40,8 +40,8 @@
     .live-ticker-track span { margin-right: 28px; }
     @keyframes tickerScroll { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
     .follow-task-card { background: #0f172a; color: #f8fafc; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
-    .ss-thumb { width: 84px; height: 58px; object-fit: cover; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.25); }
-    .admin-ss-img { width: 130px; height: 90px; object-fit: cover; border-radius: 10px; border: 1px solid #cbd5e1; }
+    .ss-thumb { width: 96px; height: 66px; object-fit: cover; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.25); cursor: zoom-in; }
+    .admin-ss-img { width: 130px; height: 90px; object-fit: cover; border-radius: 10px; border: 1px solid #cbd5e1; cursor: zoom-in; }
     .drama-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px; border-radius: 14px; background: #141824; border: 1px solid rgba(255, 255, 255, 0.12); color: #fff; }
     .social-open-btn { padding: 7px 12px; border-radius: 8px; color: #fff; font-size: 12px; font-weight: 800; text-decoration: none; white-space: nowrap; border: none; cursor: pointer; }
     .avatar-img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 2px solid #7c3aed; background: #1e293b; }
@@ -97,12 +97,15 @@
     .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #0f172a; border-top: 1px solid rgba(255, 255, 255, 0.12); display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px; z-index: 40; }
     .nav-btn { background: none; border: none; color: #94a3b8; font-weight: 700; font-size: 11px; padding: 8px 2px; border-radius: 10px; cursor: pointer; }
     .nav-btn.active { background: rgba(124, 58, 237, 0.28); color: #fff; }
-    .face-gate { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72); z-index: 999; display: none; align-items: center; justify-content: center; padding: 14px; }
+    .face-gate { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.82); z-index: 999; display: none; align-items: center; justify-content: center; padding: 14px; }
     .face-gate.open { display: flex; }
-    .face-card { width: 100%; max-width: 420px; background: #fff; color: #111827; border-radius: 18px; padding: 16px; }
+    .face-card { width: 100%; max-width: 440px; background: #fff; color: #111827; border-radius: 18px; padding: 16px; }
     .face-box { position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden; background: #0f172a; border: 2px solid #7c3aed; margin: 10px 0; }
     .face-box video, .face-box img { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
     .face-oval { position: absolute; inset: 12% 24%; border: 2px dashed rgba(255, 255, 255, 0.85); border-radius: 50%; pointer-events: none; }
+    .lightbox-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.94); z-index: 2000; display: none; align-items: center; justify-content: center; padding: 14px; flex-direction: column; gap: 10px; }
+    .lightbox-backdrop.open { display: flex; }
+    .lightbox-img { max-width: 96vw; max-height: 82vh; border-radius: 14px; border: 2px solid rgba(255, 255, 255, 0.25); object-fit: contain; }
     .gift-sheet-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.55); z-index: 60; display: none; align-items: flex-end; justify-content: center; }
     .gift-sheet-backdrop.open { display: flex; }
     .gift-sheet { width: 100%; max-width: 680px; background: #14161f; color: #f8fafc; border-radius: 22px 22px 0 0; padding: 12px 12px 44px; max-height: 86vh; overflow-y: auto; }
@@ -124,11 +127,32 @@
     .mult-menu.open { display: flex; }
     .mult-menu button { background: #2b3145; color: #fff; border: none; border-radius: 8px; padding: 7px 10px; font-weight: 700; font-size: 12px; cursor: pointer; text-align: left; }
     .ad-box { background: #0f172a; color: #f8fafc; border-radius: 14px; padding: 14px; margin: 10px 0; border: 1px solid rgba(255, 255, 255, 0.16); text-align: center; }
+    .ref-link-box { background: #1e293b; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 10px; padding: 8px 10px; font-size: 12px; color: #93c5fd; word-break: break-all; }
+    .gate-banner { background: #fef3c7; color: #78350f; border: 1px solid #f59e0b; border-radius: 12px; padding: 10px 12px; font-size: 12px; font-weight: 700; margin-bottom: 10px; }
   </style>
 </head>
 <body>
   <div id="giftFlyLayer" class="gift-fly-layer"></div>
   <div id="roomAutoToastArea" class="room-auto-toast-area" aria-live="polite"></div>
+
+  <!-- Fullscreen Screenshot Lightbox -->
+  <div id="lightboxBackdrop" class="lightbox-backdrop" onclick="closeLightbox()">
+    <img id="lightboxImg" class="lightbox-img" src="" alt="Full Screenshot" onclick="event.stopPropagation()" />
+    <button type="button" class="btn btn-soft" onclick="closeLightbox()">✕ বন্ধ করুন</button>
+  </div>
+
+  <!-- Post-Submit Ad Modal -->
+  <div id="postSubmitAdModal" class="face-gate">
+    <div class="face-card">
+      <div class="row"><strong>Sponsored Ad</strong><span class="badge">Task Submitted</span></div>
+      <div class="ad-box">
+        <div id="postAdTimerText" style="font-size:17px;font-weight:800;">৫ সেকেন্ড অ্যাড দেখুন...</div>
+        <div class="muted" style="color:#cbd5e1;margin-top:6px;">স্ক্রিনশট জমা হয়েছে। অ্যাড শেষে কন্টিনিউ করুন।</div>
+        <ins class="adsbygoogle" style="display:block;margin-top:8px;" data-ad-client="ca-pub-3058936356119205" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      </div>
+      <button type="button" id="postAdCloseBtn" class="btn btn-primary" style="width:100%;" disabled>অপেক্ষা করুন...</button>
+    </div>
+  </div>
 
   <div class="app-wrap">
     <div class="topbar">
@@ -214,17 +238,20 @@
     </section>
 
     <section id="dramaView" class="view">
+      <div id="taskCycleGateDrama"></div>
       <div id="socialDramaLinksList" style="display:grid;gap:10px;"></div>
     </section>
 
     <section id="tasksView" class="view">
+      <div id="taskCycleGateTasks"></div>
+
       <div class="card">
         <div class="row" style="margin-bottom:8px;">
           <div>
-            <h3 style="margin:0;">Refer Friend Task (+5,000 pts)</h3>
-            <div class="muted">রেফার সম্পন্ন হলে স্ক্রিনশট জমা দিন। অ্যাডমিন দেখার পর ৫,০০০ পয়েন্ট যোগ হবে।</div>
+            <h3 style="margin:0;">Refer Friend Task (+5,000 Coins)</h3>
+            <div class="muted">২৪ ঘণ্টায় একবার • রেফার লিংক শেয়ার করে স্ক্রিনশট জমা দিন।</div>
           </div>
-          <span class="badge">+5,000 pts</span>
+          <span class="badge">+5,000 Coins</span>
         </div>
         <div id="referTaskBox"></div>
       </div>
@@ -233,9 +260,9 @@
         <div class="row" style="margin-bottom:8px;">
           <div>
             <h3 style="margin:0;">Follow & Screenshot Tasks</h3>
-            <div class="muted">Facebook, TikTok, YouTube ফলো করে স্ক্রিনশট জমা দিন।</div>
+            <div class="muted">২৪ ঘণ্টায় একবার • সাবমিটের পর অ্যাড আসবে।</div>
           </div>
-          <span class="badge">Admin Approve</span>
+          <span class="badge" id="resetCountdownBadge">24h Reset</span>
         </div>
         <div id="socialFollowTasksBox" style="display:flex;flex-direction:column;gap:10px;"></div>
       </div>
@@ -250,24 +277,24 @@
 
       <div class="card">
         <div class="row" style="margin-bottom:8px;">
-          <h3 style="margin:0;">Daily Tasks (একটার পর একটা চালু হবে)</h3>
+          <h3 style="margin:0;">Daily Tasks (২৪ ঘণ্টায় একবার • একটার পর একটা)</h3>
           <span class="badge" id="dailyDayBadge">Day: -</span>
         </div>
         <div id="tasksListBox" style="display:flex;flex-direction:column;gap:8px;">
-          <div class="row seat-board" data-task-row="daily_checkin"><div><strong>1. Daily Check-in</strong><div class="muted">+10 pts • <span class="task-status">🔒 Locked</span></div></div><div class="row" style="gap:6px;"><button type="button" class="btn btn-soft task-go-btn" data-go-task="daily_checkin">Go</button><button type="button" class="btn btn-primary task-claim-btn" data-task="daily_checkin" data-wallet="hostPoints" data-amount="10" disabled>🔒 Claim</button></div></div>
-          <div class="row seat-board" data-task-row="host_bonus_24h"><div><strong>2. Room Host Bonus</strong><div class="muted">+10 pts • Host Seat • <span class="task-status">🔒 Locked</span></div></div><div class="row" style="gap:6px;"><button type="button" class="btn btn-soft task-go-btn" data-go-task="host_bonus_24h">Go</button><button type="button" class="btn btn-primary task-claim-btn" data-task="host_bonus_24h" data-wallet="hostPoints" data-amount="10" disabled>🔒 Claim</button></div></div>
-          <div class="row seat-board" data-task-row="voice_warmup_24h"><div><strong>3. Voice Seat Warmup</strong><div class="muted">+10 pts • Any Seat • <span class="task-status">🔒 Locked</span></div></div><div class="row" style="gap:6px;"><button type="button" class="btn btn-soft task-go-btn" data-go-task="voice_warmup_24h">Go</button><button type="button" class="btn btn-primary task-claim-btn" data-task="voice_warmup_24h" data-wallet="hostPoints" data-amount="10" disabled>🔒 Claim</button></div></div>
-          <div class="row seat-board" data-task-row="social_share_24h"><div><strong>4. Follow Milestone</strong><div class="muted">+50 pts • 1+ Follow • <span class="task-status">🔒 Locked</span></div></div><div class="row" style="gap:6px;"><button type="button" class="btn btn-soft task-go-btn" data-go-task="social_share_24h">Go</button><button type="button" class="btn btn-primary task-claim-btn" data-task="social_share_24h" data-wallet="hostPoints" data-amount="50" disabled>🔒 Claim</button></div></div>
-          <div class="row seat-board" data-task-row="gift_boost_24h"><div><strong>5. Gift Sender Boost</strong><div class="muted">+10 pts • 1+ Gift • <span class="task-status">🔒 Locked</span></div></div><div class="row" style="gap:6px;"><button type="button" class="btn btn-soft task-go-btn" data-go-task="gift_boost_24h">Go</button><button type="button" class="btn btn-primary task-claim-btn" data-task="gift_boost_24h" data-wallet="hostPoints" data-amount="10" disabled>🔒 Claim</button></div></div>
-          <div class="row seat-board" data-task-row="chat_streak_24h"><div><strong>6. Room Chat Streak</strong><div class="muted">+10 pts • 1+ Chat • <span class="task-status">🔒 Locked</span></div></div><div class="row" style="gap:6px;"><button type="button" class="btn btn-soft task-go-btn" data-go-task="chat_streak_24h">Go</button><button type="button" class="btn btn-primary task-claim-btn" data-task="chat_streak_24h" data-wallet="hostPoints" data-amount="10" disabled>🔒 Claim</button></div></div>
-          <div class="row seat-board" data-task-row="vip_loyalty_24h"><div><strong>7. VIP Loyalty Check</strong><div class="muted">+50 pts • 50+ EXP • <span class="task-status">🔒 Locked</span></div></div><div class="row" style="gap:6px;"><button type="button" class="btn btn-soft task-go-btn" data-go-task="vip_loyalty_24h">Go</button><button type="button" class="btn btn-primary task-claim-btn" data-task="vip_loyalty_24h" data-wallet="hostPoints" data-amount="50" disabled>🔒 Claim</button></div></div>
+          <div class="row seat-board" data-task-row="daily_checkin"><div><strong>1. Daily Check-in</strong><div class="muted">+10 Coins • <span class="task-status">🔒 Locked</span></div></div><div class="row" style="gap:6px;"><button type="button" class="btn btn-soft task-go-btn" data-go-task="daily_checkin">Go</button><button type="button" class="btn btn-primary task-claim-btn" data-task="daily_checkin" data-wallet="coins" data-amount="10" disabled>🔒 Claim</button></div></div>
+          <div class="row seat-board" data-task-row="host_bonus_24h"><div><strong>2. Room Host Bonus</strong><div class="muted">+10 Coins • Host Seat • <span class="task-status">🔒 Locked</span></div></div><div class="row" style="gap:6px;"><button type="button" class="btn btn-soft task-go-btn" data-go-task="host_bonus_24h">Go</button><button type="button" class="btn btn-primary task-claim-btn" data-task="host_bonus_24h" data-wallet="coins" data-amount="10" disabled>🔒 Claim</button></div></div>
+          <div class="row seat-board" data-task-row="voice_warmup_24h"><div><strong>3. Voice Seat Warmup</strong><div class="muted">+10 Coins • Any Seat • <span class="task-status">🔒 Locked</span></div></div><div class="row" style="gap:6px;"><button type="button" class="btn btn-soft task-go-btn" data-go-task="voice_warmup_24h">Go</button><button type="button" class="btn btn-primary task-claim-btn" data-task="voice_warmup_24h" data-wallet="coins" data-amount="10" disabled>🔒 Claim</button></div></div>
+          <div class="row seat-board" data-task-row="social_share_24h"><div><strong>4. Follow Milestone</strong><div class="muted">+50 Coins • 1+ Follow • <span class="task-status">🔒 Locked</span></div></div><div class="row" style="gap:6px;"><button type="button" class="btn btn-soft task-go-btn" data-go-task="social_share_24h">Go</button><button type="button" class="btn btn-primary task-claim-btn" data-task="social_share_24h" data-wallet="coins" data-amount="50" disabled>🔒 Claim</button></div></div>
+          <div class="row seat-board" data-task-row="gift_boost_24h"><div><strong>5. Gift Sender Boost</strong><div class="muted">+10 Coins • 1+ Gift • <span class="task-status">🔒 Locked</span></div></div><div class="row" style="gap:6px;"><button type="button" class="btn btn-soft task-go-btn" data-go-task="gift_boost_24h">Go</button><button type="button" class="btn btn-primary task-claim-btn" data-task="gift_boost_24h" data-wallet="coins" data-amount="10" disabled>🔒 Claim</button></div></div>
+          <div class="row seat-board" data-task-row="chat_streak_24h"><div><strong>6. Room Chat Streak</strong><div class="muted">+10 Coins • 1+ Chat • <span class="task-status">🔒 Locked</span></div></div><div class="row" style="gap:6px;"><button type="button" class="btn btn-soft task-go-btn" data-go-task="chat_streak_24h">Go</button><button type="button" class="btn btn-primary task-claim-btn" data-task="chat_streak_24h" data-wallet="coins" data-amount="10" disabled>🔒 Claim</button></div></div>
+          <div class="row seat-board" data-task-row="vip_loyalty_24h"><div><strong>7. VIP Loyalty Check</strong><div class="muted">+50 Coins • 50+ EXP • <span class="task-status">🔒 Locked</span></div></div><div class="row" style="gap:6px;"><button type="button" class="btn btn-soft task-go-btn" data-go-task="vip_loyalty_24h">Go</button><button type="button" class="btn btn-primary task-claim-btn" data-task="vip_loyalty_24h" data-wallet="coins" data-amount="50" disabled>🔒 Claim</button></div></div>
         </div>
       </div>
     </section>
 
     <section id="storeView" class="view">
       <div class="card">
-        <h3 style="margin:0 0 4px;">Coin Recharge</h3>
+        <h3 style="margin:0 0 4px;">Coin Recharge / Deposit</h3>
         <p class="muted" style="margin:0 0 8px;">Nagad/Rocket: <strong>01834046370</strong> • bKash: <strong>01752055191</strong></p>
         <div class="pack-grid" id="packGrid">
           <button type="button" class="pack-btn active" data-coins="70000" data-bdt="120">70,000 Coins<br><span class="muted">120 BDT</span></button>
@@ -279,6 +306,13 @@
         <select id="rechargeMethod"><option value="bKash">bKash</option><option value="Nagad">Nagad</option><option value="Rocket">Rocket</option></select>
         <input id="rechargeTrxId" type="text" placeholder="Transaction ID (TrxID)" />
         <button type="button" class="btn btn-green" id="submitRechargeBtn" style="margin-top:10px;">Submit Recharge</button>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 4px;">Coin Exchange (Host Points → Main Coins)</h3>
+        <div class="muted">Host Points এক্সচেঞ্জ করে Main Coins ও Task Cycle Pass নিতে পারবেন।</div>
+        <input id="exchangePtsInput" type="number" placeholder="Points to exchange (min 1000)" min="1000" step="1000" />
+        <button type="button" class="btn btn-primary" id="exchangePtsBtn" style="margin-top:8px;width:100%;">Exchange Points → Coins</button>
       </div>
     </section>
 
@@ -304,37 +338,54 @@
         </div>
       </div>
 
-      <!-- Hidden Admin: Direct Coin Transfer -->
+      <!-- Hidden Admin: Direct Coin Transfer & Gift Mode -->
       <div class="card" id="adminTransferCard" style="display:none;border-color:#7c3aed;">
-        <div class="row"><h3 style="margin:0;">🪙 Admin: Direct Coin Transfer</h3><span class="badge">Manual Sale</span></div>
-        <div class="muted">ইউজার টাকা দিলে তার Short ID (যেমন 46457) বা UID দিয়ে সরাসরি কয়েন পাঠান।</div>
+        <div class="row"><h3 style="margin:0;">🪙 Admin: Direct Coin Transfer & Gift Mode</h3><span class="badge">Manual Sale</span></div>
         <input id="adminTransferTargetInput" type="text" placeholder="User Short ID (e.g. 46457) or UID" />
         <input id="adminTransferCoinsInput" type="number" placeholder="Coins to send (e.g. 70000)" min="1" step="1" />
         <input id="adminTransferNoteInput" type="text" placeholder="Note (e.g. bKash 120 BDT paid)" />
         <button type="button" class="btn btn-green" id="adminTransferCoinsBtn" style="margin-top:8px;">Transfer Coins</button>
+        <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);">
+          <div class="row"><strong>Gift Economy Mode</strong><span class="badge" id="giftModeBadge">Standard</span></div>
+          <select id="adminGiftModeSelect">
+            <option value="standard">Standard (Sender Coins কমে, Receiver Host Points বাড়ে)</option>
+            <option value="mirror_boost">Boost/Mirror (Sender Coins-ও বাড়ে + Receiver Host Points বাড়ে)</option>
+          </select>
+          <button type="button" class="btn btn-primary" id="saveGiftModeBtn" style="margin-top:6px;width:100%;">Gift Mode সেভ করুন</button>
+        </div>
       </div>
 
+      <!-- Hidden Admin: Follow Task Links + Extra Follow Tasks -->
       <div class="card" id="adminFollowLinksCard" style="display:none;border-color:#1877f2;">
-        <div class="row"><h3 style="margin:0;">🔗 Admin: Follow Task Links</h3><span class="badge">FB / TikTok / YT</span></div>
-        <input id="adminFbFollowUrl" type="url" placeholder="Facebook Follow Link (https://...)" />
-        <input id="adminTtFollowUrl" type="url" placeholder="TikTok Follow Link (https://...)" />
-        <input id="adminYtFollowUrl" type="url" placeholder="YouTube Subscribe Link (https://...)" />
-        <input id="adminFollowPtsInput" type="number" placeholder="Follow Points (default 500)" value="500" min="10" step="10" />
-        <button type="button" class="btn btn-primary" id="saveFollowLinksBtn" style="margin-top:8px;width:100%;">Follow লিংক সেভ করুন</button>
+        <div class="row"><h3 style="margin:0;">🔗 Admin: Follow Task Links</h3><span class="badge">Auto https://</span></div>
+        <input id="adminFbFollowUrl" type="text" placeholder="Facebook Follow Link" />
+        <input id="adminTtFollowUrl" type="text" placeholder="TikTok Follow Link (@username বা https://...)" />
+        <input id="adminYtFollowUrl" type="text" placeholder="YouTube Subscribe Link" />
+        <input id="adminFollowPtsInput" type="number" placeholder="Follow Coins (default 500)" value="500" min="10" step="10" />
+        <button type="button" class="btn btn-primary" id="saveFollowLinksBtn" style="margin-top:8px;width:100%;">Main Follow লিংক সেভ করুন</button>
+
+        <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
+          <strong>+ আরো Follow কাজ যোগ করুন</strong>
+          <input id="adminExtraFollowTitle" type="text" placeholder="কাজের নাম (যেমন: Instagram Follow)" />
+          <input id="adminExtraFollowUrl" type="text" placeholder="লিংক" />
+          <input id="adminExtraFollowPts" type="number" placeholder="Coins (default 500)" value="500" min="10" step="10" />
+          <button type="button" class="btn btn-accent" id="addExtraFollowTaskBtn" style="margin-top:6px;width:100%;">+ Follow কাজ যোগ করুন</button>
+          <div id="adminExtraFollowList" style="display:flex;flex-direction:column;gap:6px;margin-top:8px;"></div>
+        </div>
       </div>
 
       <div class="card" id="adminFollowCard" style="display:none;border-color:#16a34a;">
-        <div class="row" style="margin-bottom:8px;"><h3 style="margin:0;">📸 Admin: Screenshot Review (Follow / Refer)</h3><span class="badge">Approve Points</span></div>
+        <div class="row" style="margin-bottom:8px;"><h3 style="margin:0;">📸 Admin: Screenshot Review (Follow / Refer)</h3><span class="badge">Approve Coins</span></div>
         <div id="adminFollowSubmissionsList" style="display:flex;flex-direction:column;gap:8px;"></div>
       </div>
 
       <div class="card" id="adminDramaCard" style="display:none;border-color:#7c3aed;">
-        <div class="row"><h3 style="margin:0;">⚙️ Admin: Drama Links (Auto Points)</h3><span class="badge">Hidden Admin</span></div>
-        <input id="adminSocialLinkTitle" type="text" placeholder="ভিডিওর নাম" />
+        <div class="row"><h3 style="margin:0;">⚙️ Admin: Drama / নাটক Links (3x Ads)</h3><span class="badge">Hidden Admin</span></div>
+        <input id="adminSocialLinkTitle" type="text" placeholder="নাটক/ভিডিওর নাম" />
         <select id="adminSocialLinkPlatform"><option value="Facebook">Facebook</option><option value="YouTube">YouTube</option><option value="TikTok">TikTok</option></select>
-        <input id="adminSocialLinkUrl" type="url" placeholder="https://..." />
-        <input id="adminDramaPointsInput" type="number" placeholder="Auto Points (default 500)" value="500" min="10" step="10" />
-        <button type="button" class="btn btn-primary" id="saveSocialDramaLinkBtn" style="margin-top:8px;width:100%;">লিংক যোগ করুন</button>
+        <input id="adminSocialLinkUrl" type="text" placeholder="লিংক" />
+        <input id="adminDramaPointsInput" type="number" placeholder="Auto Coins (default 500)" value="500" min="10" step="10" />
+        <button type="button" class="btn btn-primary" id="saveSocialDramaLinkBtn" style="margin-top:8px;width:100%;">+ আরো ভিডিও যোগ করুন</button>
         <div id="adminSocialLinksList" style="display:flex;flex-direction:column;gap:6px;margin-top:8px;"></div>
       </div>
 
@@ -364,7 +415,7 @@
       </div>
 
       <div class="wallet-2">
-        <div class="wallet-box"><div class="muted">Coins</div><div class="wallet-num" id="coinsVal">0</div></div>
+        <div class="wallet-box"><div class="muted">Main Balance (Coins)</div><div class="wallet-num" id="coinsVal">0</div></div>
         <div class="wallet-box"><div class="muted">Host Points (10k = $1)</div><div class="wallet-num" id="hostPointsVal">0</div></div>
       </div>
 
@@ -412,12 +463,13 @@
     <button type="button" class="nav-btn" data-open="meView">Me</button>
   </nav>
 
+  <!-- Drama Modal with 3 Mid-roll Ads (25%, 50%, 75%) -->
   <div id="dramaAdModal" class="face-gate">
     <div class="face-card">
-      <div class="row"><strong id="dramaAdTitle">Drama Ad</strong><span class="badge" id="dramaAdPtsBadge">+500 pts</span></div>
+      <div class="row"><strong id="dramaAdTitle">Drama Ad</strong><span class="badge" id="dramaAdPtsBadge">+500 Coins</span></div>
       <div class="ad-box">
-        <div id="dramaAdTimerText" style="font-size:18px;font-weight:800;">৮ সেকেন্ড অ্যাড/ভিডিও দেখুন...</div>
-        <div class="muted" style="color:#cbd5e1;margin-top:6px;">AdSense / Monetag Slot Active</div>
+        <div id="dramaAdTimerText" style="font-size:17px;font-weight:800;">১২ সেকেন্ড ভিডিও + ৩টি অ্যাড চেকপয়েন্ট...</div>
+        <div id="dramaAdCheckpointText" class="muted" style="color:#fde047;margin-top:6px;">Ad Checkpoint: 0 / 3</div>
         <ins class="adsbygoogle" style="display:block;margin-top:8px;" data-ad-client="ca-pub-3058936356119205" data-ad-format="auto" data-full-width-responsive="true"></ins>
       </div>
       <div class="row" style="gap:8px;">
@@ -506,10 +558,10 @@
     const db = getFirestore(app);
 
     const SECRET_ADMIN_PIN = "202699";
-    const FOLLOW_LINKS_KEY = "fp_follow_links_v1";
-    const SOCIAL_DRAMA_KEY = "fp_social_drama_links_v1";
-    const DEFAULT_FOLLOW_CONFIG = { fbUrl: "", ttUrl: "", ytUrl: "", pts: 500 };
-    const REFER_TASK_PTS = 5000;
+    const FOLLOW_LINKS_KEY = "fp_follow_links_v3";
+    const SOCIAL_DRAMA_KEY = "fp_social_drama_links_v3";
+    const DEFAULT_FOLLOW_CONFIG = { fbUrl: "", ttUrl: "", ytUrl: "", pts: 500, extraTasks: [] };
+    const REFER_TASK_COINS = 5000;
     const TASK_ORDER = ["daily_checkin", "host_bonus_24h", "voice_warmup_24h", "social_share_24h", "gift_boost_24h", "chat_streak_24h", "vip_loyalty_24h"];
     const WELCOME_VERIFY_COINS = 2000;
     const MIN_WITHDRAW_PTS = 100000;
@@ -534,29 +586,60 @@
     });
 
     let adminUnlockedSession = false, meTapCount = 0, meTapTimer = null;
-    let adminFinanceFilter = "pending", tickerEnabled = true;
+    let adminFinanceFilter = "pending", tickerEnabled = true, giftEconomyMode = "standard";
     let followConfig = { ...DEFAULT_FOLLOW_CONFIG };
     let currentUser = null, myShortId = "", myDisplayName = "", myPhotoURL = "";
     let shortIdToUid = {}, uidToShortId = {}, uidToName = {}, uidToPhoto = {};
-    let currentCoins = 0, socialDramaLinks = [], myFollowSubmissions = [];
+    let currentCoins = 0, currentHostPoints = 0, socialDramaLinks = [], myFollowSubmissions = [];
     let activeRoomId = "main-room", roomOwnerUid = null, seatsState = Array(21).fill(null), seatMeta = {};
     let seatGiftTotals = {}, seenGiftEventIds = new Set(), emojiClearTimers = {};
     let followingSet = new Set(), isFaceVerified = false, withdrawPassHashSaved = "";
-    let userVipExp = 0, userChatCount = 0, userSentGiftCount = 0, approvedRechargeCount = 0;
+    let userVipExp = 0, userChatCount = 0, userSentGiftCount = 0, approvedRechargeCount = 0, taskCyclePassDay = "";
     let dailyTaskClaims = {}, dailyTaskWork = {}, followTaskState = {}, dramaAutoClaims = {};
-    let activeDramaJob = null, dramaCountdownTimer = null;
+    let dramaCountdownTimer = null, postAdTimer = null;
     let selectedPack = { coins: 70000, bdt: 120 }, selectedReceiverUid = "", activeGiftCat = "Lucky", selectedGiftId = "lk_token", selectedGiftMult = 1, giftToAllSeated = false;
     let unsubUser = null, unsubRoomDoc = null, unsubRoomMsgs = null, unsubRoomViewers = null, unsubRoomGifts = null, unsubFollowing = null, unsubLedger = null, unsubMyDeposits = null, unsubMyWithdraws = null, unsubMyFollowSubs = null;
-    let unsubSocialLinks = null, unsubFollowConfig = null, unsubAdminRecharges = null, unsubAdminWithdraws = null, unsubAdminFollowSubs = null;
+    let unsubSocialLinks = null, unsubFollowConfig = null, unsubAppEconomy = null, unsubAdminRecharges = null, unsubAdminWithdraws = null, unsubAdminFollowSubs = null;
     let viewerHeartbeatTimer = null, seatActionIndex = null, longPressTimer = null, longPressTriggered = false;
 
     const statusMsg = document.getElementById("statusMsg");
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const labelOfUid = (uid) => uidToShortId[uid] || (uid === currentUser?.uid && myShortId ? myShortId : String(uid || "").slice(0, 6));
     const nameOfUid = (uid) => uidToName[uid] || (uid === currentUser?.uid && myDisplayName ? myDisplayName : `ID ${labelOfUid(uid)}`);
-    const isSafeUrl = (u) => { try { const p = new URL(String(u || "").trim()); return p.protocol === "https:" || p.protocol === "http:"; } catch (_) { return false; } };
+    const normalizeUrl = (raw) => {
+      const s = String(raw || "").trim();
+      if (!s) return "";
+      if (/^https?:\/\//i.test(s)) return s;
+      return `https://${s}`;
+    };
+    const isSafeUrl = (u) => { try { const p = new URL(normalizeUrl(u)); return p.protocol === "https:" || p.protocol === "http:"; } catch (_) { return false; } };
     const getDhakaDayKey = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+    const getNextDhakaResetMs = () => {
+      const now = new Date();
+      const dhakaNow = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Dhaka" }));
+      const nextMidnight = new Date(dhakaNow);
+      nextMidnight.setHours(24, 0, 0, 0);
+      return Math.max(0, nextMidnight.getTime() - dhakaNow.getTime());
+    };
     const formatHMS = (ms) => { const sec = Math.max(0, Math.floor(ms / 1000)); return `${String(Math.floor(sec / 3600)).padStart(2, "0")}:${String(Math.floor((sec % 3600) / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`; };
+
+    window.openLightbox = (src) => { if (!src) return; document.getElementById("lightboxImg").src = src; document.getElementById("lightboxBackdrop").classList.add("open"); };
+    window.closeLightbox = () => document.getElementById("lightboxBackdrop").classList.remove("open");
+
+    function openPostSubmitAd() {
+      const modal = document.getElementById("postSubmitAdModal"), btn = document.getElementById("postAdCloseBtn"), txt = document.getElementById("postAdTimerText");
+      let left = 5;
+      btn.disabled = true; btn.textContent = `${left}s বাকি...`; txt.textContent = `অ্যাড চলছে (${left}s)...`;
+      modal.classList.add("open");
+      try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (_) {}
+      clearInterval(postAdTimer);
+      postAdTimer = setInterval(() => {
+        left -= 1;
+        if (left > 0) { btn.textContent = `${left}s বাকি...`; txt.textContent = `অ্যাড চলছে (${left}s)...`; }
+        else { clearInterval(postAdTimer); txt.textContent = "অ্যাড সম্পন্ন!"; btn.disabled = false; btn.textContent = "Continue"; }
+      }, 1000);
+      btn.onclick = () => { modal.classList.remove("open"); };
+    }
 
     function showAutoToast(text, durationMs = 5500) {
       const area = document.getElementById("roomAutoToastArea"); if (!area || !text) return;
@@ -567,6 +650,23 @@
     function clearAutoToasts() { const area = document.getElementById("roomAutoToastArea"); if (area) area.innerHTML = ""; }
     const setMsg = (t) => { statusMsg.textContent = t; showAutoToast(t, 5500); };
 
+    function hasFreeCycleCompletedToday() {
+      const dayKey = getDhakaDayKey();
+      if (taskCyclePassDay === dayKey) return false;
+      const dayClaims = dailyTaskClaims[dayKey] || {};
+      const allDailyDone = TASK_ORDER.every((t) => Boolean(dayClaims[t]));
+      const dayDrama = dramaAutoClaims[dayKey] || {};
+      const dramaRows = socialDramaLinks.length ? socialDramaLinks : loadLocalSocialLinks();
+      const allDramaDone = dramaRows.length > 0 && dramaRows.every((item) => Boolean(dayDrama[`drama_${item.id || encodeURIComponent(item.title || "d")}`]));
+      return allDailyDone && allDramaDone;
+    }
+    function renderCycleGates() {
+      const locked = hasFreeCycleCompletedToday();
+      const html = locked ? `<div class="gate-banner">🔒 আজকের ফ্রি টাস্ক/ভিডিও/ফলো সাইকেল সম্পন্ন হয়েছে। ২৪ ঘণ্টা পর অটো রিসেট হবে, অথবা <strong>Store</strong> থেকে Deposit / Coin Exchange করে Pass নিন।</div>` : "";
+      const g1 = document.getElementById("taskCycleGateTasks"), g2 = document.getElementById("taskCycleGateDrama");
+      if (g1) g1.innerHTML = html; if (g2) g2.innerHTML = html;
+    }
+
     function statusBadge(status) {
       const s = String(status || "pending").toLowerCase();
       if (s === "approved") return { text: "সফল", bg: "#dcfce7", color: "#166534" };
@@ -575,7 +675,7 @@
     }
     function compressImageFile(file, callback) {
       const reader = new FileReader();
-      reader.onload = () => { const img = new Image(); img.onload = () => { const c = document.createElement("canvas"); c.width = 480; c.height = 320; c.getContext("2d").drawImage(img, 0, 0, 480, 320); callback(c.toDataURL("image/jpeg", 0.65)); }; img.src = reader.result; };
+      reader.onload = () => { const img = new Image(); img.onload = () => { const c = document.createElement("canvas"); c.width = 640; c.height = 420; c.getContext("2d").drawImage(img, 0, 0, 640, 420); callback(c.toDataURL("image/jpeg", 0.72)); }; img.src = reader.result; };
       reader.readAsDataURL(file);
     }
 
@@ -584,6 +684,8 @@
       bar.style.display = tickerEnabled ? "block" : "none";
       const items = ["⚡ মাহি ৳120 রিচার্জ সফল (ID 47622)", "🎁 রাফি $5 সফল উত্তোলন (ID 47485)", "⚡ চার্জ সফল (ID 47348)", "🎁 50 রিচার্জ সফল (ID 47896)"];
       track.innerHTML = items.map((m) => `<span>${esc(m)}</span>`).join("");
+      const rst = document.getElementById("resetCountdownBadge");
+      if (rst) rst.textContent = `Reset: ${formatHMS(getNextDhakaResetMs())}`;
     }
     renderLiveFinanceTicker();
 
@@ -593,74 +695,113 @@
       for (let i = 0; i < burst; i++) { const el = document.createElement("div"); el.className = "flying-gift"; el.style.left = `${18 + Math.random() * 60}%`; el.style.animationDelay = `${i * 0.09}s`; el.textContent = `${ico} ${text}`; giftFlyLayer.appendChild(el); setTimeout(() => el.remove(), 1700); }
     }
 
-    // Drama Ad Timer + Auto Points
-    async function awardDramaPointsAuto(dramaKey, title, pts) {
+    // Drama Ad Timer with 3 Mid-roll Ads (25%, 50%, 75%)
+    async function awardDramaCoinsAuto(dramaKey, title, coins) {
       if (!currentUser) return;
       const dayKey = getDhakaDayKey(), uRef = doc(db, "users", currentUser.uid);
       try {
         await runTransaction(db, async (tx) => {
           const d = (await tx.get(uRef)).data() || {}, claims = d.dramaAutoClaims || {}, dayClaims = claims[dayKey] || {};
-          if (dayClaims[dramaKey]) throw new Error("আজকের এই ড্রামার পয়েন্ট ইতিমধ্যে যোগ হয়েছে।");
-          const amount = Math.max(10, Number(pts || 500)), nextPts = Number(d.hostPoints ?? 0) + amount;
-          tx.set(uRef, { hostPoints: nextPts, dramaAutoClaims: { ...claims, [dayKey]: { ...dayClaims, [dramaKey]: Date.now() } } }, { merge: true });
-          tx.set(doc(collection(db, "coinLedger")), { uid: currentUser.uid, type: "drama_auto_reward", wallet: "hostPoints", delta: amount, balanceAfter: nextPts, note: `Drama: ${title} (${dayKey})`, createdAt: serverTimestamp() });
+          if (dayClaims[dramaKey]) throw new Error("আজকের এই নাটকের কয়েন ইতিমধ্যে যোগ হয়েছে।");
+          const amount = Math.max(10, Number(coins || 500)), nextCoins = Number(d.coins ?? 0) + amount;
+          tx.set(uRef, { coins: nextCoins, vipExp: Number(d.vipExp ?? 0) + amount, dramaAutoClaims: { ...claims, [dayKey]: { ...dayClaims, [dramaKey]: Date.now() } } }, { merge: true });
+          tx.set(doc(collection(db, "coinLedger")), { uid: currentUser.uid, type: "drama_auto_reward", wallet: "coins", delta: amount, balanceAfter: nextCoins, note: `Drama: ${title} (${dayKey})`, createdAt: serverTimestamp() });
         });
-        setMsg(`ড্রামা দেখা সম্পন্ন! অটোমেটিক +${Number(pts || 500).toLocaleString()} pts যোগ হয়েছে।`);
+        setMsg(`নাটক দেখা সম্পন্ন! মেইন ব্যালেন্সে +${Number(coins || 500).toLocaleString()} Coins যোগ হয়েছে।`);
       } catch (e) { setMsg(e.message); }
     }
     function openDramaAdModal(job) {
-      activeDramaJob = job;
-      const modal = document.getElementById("dramaAdModal"), btn = document.getElementById("dramaAdClaimBtn"), timerTxt = document.getElementById("dramaAdTimerText"), extLink = document.getElementById("dramaAdExternalLink");
-      document.getElementById("dramaAdTitle").textContent = job.title; document.getElementById("dramaAdPtsBadge").textContent = `+${Number(job.pts || 500).toLocaleString()} pts`; extLink.href = isSafeUrl(job.url) ? job.url : "#";
-      let left = 8; btn.disabled = true; btn.textContent = `${left}s বাকি...`; timerTxt.textContent = `অ্যাড/ভিডিও চলছে (${left}s)...`; modal.classList.add("open");
-      try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (_) {}
+      const modal = document.getElementById("dramaAdModal"), btn = document.getElementById("dramaAdClaimBtn"), timerTxt = document.getElementById("dramaAdTimerText"), cpTxt = document.getElementById("dramaAdCheckpointText"), extLink = document.getElementById("dramaAdExternalLink");
+      document.getElementById("dramaAdTitle").textContent = job.title;
+      document.getElementById("dramaAdPtsBadge").textContent = `+${Number(job.coins || 500).toLocaleString()} Coins`;
+      const normUrl = normalizeUrl(job.url);
+      extLink.href = isSafeUrl(normUrl) ? normUrl : "#";
+      const totalSec = 12;
+      let elapsed = 0, adHits = 0;
+      btn.disabled = true; btn.textContent = "অ্যাড চলছে...";
+      modal.classList.add("open");
       clearInterval(dramaCountdownTimer);
       dramaCountdownTimer = setInterval(async () => {
-        left -= 1;
-        if (left > 0) { btn.textContent = `${left}s বাকি...`; timerTxt.textContent = `অ্যাড/ভিডিও চলছে (${left}s)...`; }
-        else { clearInterval(dramaCountdownTimer); timerTxt.textContent = "সম্পন্ন! পয়েন্ট যোগ হচ্ছে..."; btn.disabled = false; btn.textContent = "Auto Claim"; await awardDramaPointsAuto(job.dramaKey, job.title, job.pts); modal.classList.remove("open"); activeDramaJob = null; }
+        elapsed += 1;
+        const pct = Math.round((elapsed / totalSec) * 100);
+        if (elapsed === 3 || elapsed === 6 || elapsed === 9) {
+          adHits += 1;
+          try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (_) {}
+          showAutoToast(`📺 Mid-roll Ad ${adHits}/3 লোড হয়েছে`, 5000);
+        }
+        cpTxt.textContent = `Ad Checkpoint: ${adHits} / 3 (${pct}%)`;
+        timerTxt.textContent = `ভিডিও চলছে... ${totalSec - elapsed}s বাকি`;
+        if (elapsed >= totalSec) {
+          clearInterval(dramaCountdownTimer);
+          timerTxt.textContent = "সম্পন্ন! কয়েন যোগ হচ্ছে...";
+          btn.disabled = false; btn.textContent = "Claim Done";
+          await awardDramaCoinsAuto(job.dramaKey, job.title, job.coins);
+          modal.classList.remove("open");
+        }
       }, 1000);
     }
 
-    // Screenshot Tasks (Follow + Refer)
-    async function submitScreenshotTask({ taskId, taskName, dayKey, points, screenshot }) {
+    // Screenshot Tasks (Follow + Refer) + Post-submit Ad
+    async function submitScreenshotTask({ taskId, taskName, dayKey, coins, screenshot }) {
       if (!currentUser) return setMsg("আগে লগইন করুন।");
       if (!screenshot) return setMsg("আগে স্ক্রিনশট সিলেক্ট করুন।");
-      await addDoc(collection(db, "followTaskSubmissions"), { uid: currentUser.uid, shortId: myShortId || currentUser.uid.slice(0, 6), displayName: myDisplayName || "", platformId: taskId, platformName: taskName, dayKey, points: Number(points || 500), screenshot, status: "pending", createdAt: serverTimestamp() });
-      setMsg(`${taskName} স্ক্রিনশট অ্যাডমিনের কাছে পাঠানো হয়েছে (Pending)।`);
+      await addDoc(collection(db, "followTaskSubmissions"), { uid: currentUser.uid, shortId: myShortId || currentUser.uid.slice(0, 6), displayName: myDisplayName || "", platformId: taskId, platformName: taskName, dayKey, coins: Number(coins || 500), screenshot, status: "pending", createdAt: serverTimestamp() });
+      setMsg(`${taskName} স্ক্রিনশট জমা হয়েছে!`);
+      openPostSubmitAd();
+    }
+    function buildReferralLink() {
+      const refCode = myShortId || currentUser?.uid?.slice(0, 6) || "guest";
+      return `${location.origin}${location.pathname}?ref=${encodeURIComponent(refCode)}`;
     }
     function renderReferTask() {
       const box = document.getElementById("referTaskBox"); if (!box) return;
-      const dayKey = getDhakaDayKey(), draftSs = followTaskState[dayKey]?.refer_friend?.draftScreenshot || "", refCode = myShortId || currentUser?.uid?.slice(0, 6) || "";
-      const shareText = encodeURIComponent(`Friend Party Join করুন! আমার Refer ID: ${refCode}`);
-      box.innerHTML = `<div class="follow-task-card"><div class="row"><div><strong>Refer ID: ${esc(refCode || "-")}</strong><div class="muted" style="color:#cbd5e1;">রেফার করে স্ক্রিনশট জমা দিলে অ্যাডমিন অনুমোদনের পর +${REFER_TASK_PTS.toLocaleString()} pts</div></div><div class="row" style="gap:6px;"><button type="button" class="btn btn-soft" id="copyRefIdBtn">Copy ID</button><a class="social-open-btn" href="https://wa.me/?text=${shareText}" target="_blank" rel="noopener noreferrer" style="background:#16a34a;">Share</a><label class="btn btn-soft" style="margin:0;cursor:pointer;">Screenshot<input type="file" accept="image/*" id="referSsInput" style="display:none;" /></label><button type="button" class="btn btn-primary" id="referSubmitBtn" ${draftSs ? "" : "disabled"}>Submit</button></div></div>${draftSs ? `<div class="row" style="justify-content:flex-start;"><img class="ss-thumb" src="${esc(draftSs)}" alt="Refer Screenshot" /><span class="muted" style="color:#86efac;">Refer screenshot ready</span></div>` : ""}</div>`;
-      document.getElementById("copyRefIdBtn")?.addEventListener("click", () => { navigator.clipboard?.writeText(refCode).catch(() => {}); setMsg(`Refer ID ${refCode} কপি হয়েছে।`); });
+      const dayKey = getDhakaDayKey(), draftSs = followTaskState[dayKey]?.refer_friend?.draftScreenshot || "", refLink = buildReferralLink();
+      const alreadySubmitted = myFollowSubmissions.some((s) => s.dayKey === dayKey && s.platformId === "refer_friend");
+      const shareText = encodeURIComponent(`Friend Party Join করুন! আমার Referral Link: ${refLink}`);
+      box.innerHTML = `<div class="follow-task-card"><div class="ref-link-box" id="myRefLinkText">${esc(refLink)}</div><div class="row"><div><strong>Refer Bonus: +${REFER_TASK_COINS.toLocaleString()} Coins</strong><div class="muted" style="color:#cbd5e1;">${alreadySubmitted ? "আজকের রেফার জমা হয়েছে (২৪ ঘণ্টায় ১ বার)" : "লিংক শেয়ার করে স্ক্রিনশট দিন"}</div></div><div class="row" style="gap:6px;"><button type="button" class="btn btn-soft" id="copyRefLinkBtn">Copy Link</button><a class="social-open-btn" href="https://wa.me/?text=${shareText}" target="_blank" rel="noopener noreferrer" style="background:#16a34a;">Share</a><label class="btn btn-soft" style="margin:0;cursor:pointer;">Screenshot<input type="file" accept="image/*" id="referSsInput" style="display:none;" /></label><button type="button" class="btn btn-primary" id="referSubmitBtn" ${(draftSs && !alreadySubmitted) ? "" : "disabled"}>${alreadySubmitted ? "Done 24h" : "Submit"}</button></div></div>${draftSs ? `<div class="row" style="justify-content:flex-start;"><img class="ss-thumb" src="${esc(draftSs)}" alt="Refer Screenshot" onclick="openLightbox(this.src)" /><span class="muted" style="color:#86efac;">বড় করে দেখতে ছবিতে চাপুন</span></div>` : ""}</div>`;
+      document.getElementById("copyRefLinkBtn")?.addEventListener("click", () => { navigator.clipboard?.writeText(refLink).catch(() => {}); setMsg("Referral Link কপি হয়েছে।"); });
       document.getElementById("referSsInput")?.addEventListener("change", (e) => { const file = e.target.files?.[0]; if (!file) return; compressImageFile(file, async (dataUrl) => { followTaskState = { ...followTaskState, [dayKey]: { ...(followTaskState[dayKey] || {}), refer_friend: { ...(followTaskState[dayKey]?.refer_friend || {}), draftScreenshot: dataUrl } } }; if (currentUser) await setDoc(doc(db, "users", currentUser.uid), { followTaskState }, { merge: true }).catch(() => {}); renderReferTask(); setMsg("রেফার স্ক্রিনশট যুক্ত হয়েছে।"); }); });
-      document.getElementById("referSubmitBtn")?.addEventListener("click", async () => { await submitScreenshotTask({ taskId: "refer_friend", taskName: "Refer Friend", dayKey, points: REFER_TASK_PTS, screenshot: followTaskState[dayKey]?.refer_friend?.draftScreenshot || "" }); });
+      document.getElementById("referSubmitBtn")?.addEventListener("click", async () => { await submitScreenshotTask({ taskId: "refer_friend", taskName: "Refer Friend", dayKey, coins: REFER_TASK_COINS, screenshot: followTaskState[dayKey]?.refer_friend?.draftScreenshot || "" }); });
     }
 
-    function getFollowPlatforms() {
-      const pts = Math.max(10, Number(followConfig.pts || 500));
-      return [
-        { id: "fb_follow", name: "Facebook Follow", url: String(followConfig.fbUrl || "").trim(), color: "#1877f2", pts },
-        { id: "tt_follow", name: "TikTok Follow", url: String(followConfig.ttUrl || "").trim(), color: "#111827", pts },
-        { id: "yt_follow", name: "YouTube Subscribe", url: String(followConfig.ytUrl || "").trim(), color: "#ff0000", pts }
+    function getFollowTasksList() {
+      const baseCoins = Math.max(10, Number(followConfig.pts || 500));
+      const baseTasks = [
+        { id: "fb_follow", name: "Facebook Follow", url: normalizeUrl(followConfig.fbUrl), color: "#1877f2", coins: baseCoins },
+        { id: "tt_follow", name: "TikTok Follow", url: normalizeUrl(followConfig.ttUrl), color: "#111827", coins: baseCoins },
+        { id: "yt_follow", name: "YouTube Subscribe", url: normalizeUrl(followConfig.ytUrl), color: "#ff0000", coins: baseCoins }
       ];
+      const extra = Array.isArray(followConfig.extraTasks) ? followConfig.extraTasks.map((t, i) => ({ id: t.id || `extra_${i}`, name: t.title || `Follow Task ${i + 1}`, url: normalizeUrl(t.url), color: "#7c3aed", coins: Math.max(10, Number(t.coins || baseCoins)) })) : [];
+      return [...baseTasks, ...extra];
     }
     function renderFollowTasks() {
       const box = document.getElementById("socialFollowTasksBox"); if (!box) return;
-      const dayKey = getDhakaDayKey(), dayState = followTaskState[dayKey] || {}, platforms = getFollowPlatforms();
-      box.innerHTML = platforms.map((p) => {
+      const dayKey = getDhakaDayKey(), dayState = followTaskState[dayKey] || {}, tasks = getFollowTasksList();
+      box.innerHTML = tasks.map((p) => {
         const st = dayState[p.id] || {}, sub = myFollowSubmissions.find((s) => s.dayKey === dayKey && s.platformId === p.id), draftSs = st.draftScreenshot || "", subStatus = sub?.status || "", hasLink = isSafeUrl(p.url);
-        return `<div class="follow-task-card"><div class="row"><div><strong>${esc(p.name)}</strong><div class="muted" style="color:#cbd5e1;">+${p.pts} pts • ${subStatus === "approved" ? `✅ অনুমোদিত (+${p.pts} pts)` : (subStatus === "pending" ? "⏳ Pending (অ্যাডমিন দেখছেন)" : (subStatus === "rejected" ? "❌ Rejected — আবার দিন" : (hasLink ? (draftSs ? "📷 স্ক্রিনশট প্রস্তুত" : "Follow করে স্ক্রিনশট দিন") : "অ্যাডমিন এখনো লিংক বসাননি")))}</div></div><div class="row" style="gap:6px;">${hasLink ? `<a class="social-open-btn follow-open-btn" data-pid="${esc(p.id)}" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" style="background:${p.color};">Follow</a>` : `<button type="button" class="btn btn-soft" disabled>Link Pending</button>`}<label class="btn btn-soft" style="margin:0;cursor:pointer;">Screenshot<input type="file" accept="image/*" class="follow-ss-input" data-pid="${esc(p.id)}" style="display:none;" /></label><button type="button" class="btn btn-primary follow-submit-btn" data-pid="${esc(p.id)}" data-pname="${esc(p.name)}" data-pts="${p.pts}" ${(draftSs && subStatus !== "approved" && subStatus !== "pending") ? "" : "disabled"}>${subStatus === "approved" ? "Approved" : (subStatus === "pending" ? "Pending" : "Submit")}</button></div></div>${draftSs ? `<div class="row" style="justify-content:flex-start;"><img class="ss-thumb" src="${esc(draftSs)}" alt="Screenshot" /><span class="muted" style="color:#86efac;">Submit চাপলে অ্যাডমিনের কাছে যাবে</span></div>` : ""}</div>`;
+        return `<div class="follow-task-card"><div class="row"><div><strong>${esc(p.name)}</strong><div class="muted" style="color:#cbd5e1;">+${p.coins} Coins • ${subStatus === "approved" ? `✅ অনুমোদিত (24h Done)` : (subStatus === "pending" ? "⏳ Pending (24h Submitted)" : (subStatus === "rejected" ? "❌ Rejected — আবার দিন" : (hasLink ? (draftSs ? "📷 স্ক্রিনশট প্রস্তুত" : "Follow করে স্ক্রিনশট দিন") : "অ্যাডমিন এখনো লিংক বসাননি")))}</div></div><div class="row" style="gap:6px;">${hasLink ? `<a class="social-open-btn follow-open-btn" data-pid="${esc(p.id)}" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" style="background:${p.color};">Follow</a>` : `<button type="button" class="btn btn-soft" disabled>Link Pending</button>`}<label class="btn btn-soft" style="margin:0;cursor:pointer;">Screenshot<input type="file" accept="image/*" class="follow-ss-input" data-pid="${esc(p.id)}" style="display:none;" /></label><button type="button" class="btn btn-primary follow-submit-btn" data-pid="${esc(p.id)}" data-pname="${esc(p.name)}" data-coins="${p.coins}" ${(draftSs && subStatus !== "approved" && subStatus !== "pending") ? "" : "disabled"}>${subStatus === "approved" ? "Approved" : (subStatus === "pending" ? "Pending" : "Submit")}</button></div></div>${draftSs ? `<div class="row" style="justify-content:flex-start;"><img class="ss-thumb" src="${esc(draftSs)}" alt="Screenshot" onclick="openLightbox(this.src)" /><span class="muted" style="color:#86efac;">বড় করে দেখতে ছবিতে চাপুন</span></div>` : ""}</div>`;
       }).join("");
       box.querySelectorAll(".follow-open-btn").forEach((a) => (a.onclick = async () => { const pid = a.dataset.pid, dk = getDhakaDayKey(); followTaskState = { ...followTaskState, [dk]: { ...(followTaskState[dk] || {}), [pid]: { ...(followTaskState[dk]?.[pid] || {}), opened: true } } }; if (currentUser) await setDoc(doc(db, "users", currentUser.uid), { followTaskState }, { merge: true }).catch(() => {}); }));
       box.querySelectorAll(".follow-ss-input").forEach((inp) => (inp.onchange = (e) => { const file = e.target.files?.[0]; if (!file) return; const pid = inp.dataset.pid, dk = getDhakaDayKey(); compressImageFile(file, async (dataUrl) => { followTaskState = { ...followTaskState, [dk]: { ...(followTaskState[dk] || {}), [pid]: { ...(followTaskState[dk]?.[pid] || {}), draftScreenshot: dataUrl } } }; if (currentUser) await setDoc(doc(db, "users", currentUser.uid), { followTaskState }, { merge: true }).catch(() => {}); renderFollowTasks(); setMsg("স্ক্রিনশট যুক্ত হয়েছে, এবার Submit চাপুন।"); }); }));
-      box.querySelectorAll(".follow-submit-btn").forEach((btn) => (btn.onclick = async () => { await submitScreenshotTask({ taskId: btn.dataset.pid, taskName: btn.dataset.pname, dayKey: getDhakaDayKey(), points: Number(btn.dataset.pts || 500), screenshot: followTaskState[getDhakaDayKey()]?.[btn.dataset.pid]?.draftScreenshot || "" }); }));
+      box.querySelectorAll(".follow-submit-btn").forEach((btn) => (btn.onclick = async () => { await submitScreenshotTask({ taskId: btn.dataset.pid, taskName: btn.dataset.pname, dayKey: getDhakaDayKey(), coins: Number(btn.dataset.coins || 500), screenshot: followTaskState[getDhakaDayKey()]?.[btn.dataset.pid]?.draftScreenshot || "" }); }));
+    }
+    function renderAdminExtraFollowList() {
+      const box = document.getElementById("adminExtraFollowList"); if (!box) return;
+      const list = Array.isArray(followConfig.extraTasks) ? followConfig.extraTasks : [];
+      box.innerHTML = list.map((t, idx) => `<div class="seat-board"><div class="row"><div><strong>${esc(t.title)}</strong> (+${Number(t.coins || 500)} Coins)</div><button type="button" class="btn btn-danger del-extra-flw" data-idx="${idx}">মুছুন</button></div></div>`).join("");
+      box.querySelectorAll(".del-extra-flw").forEach((b) => (b.onclick = async () => {
+        const idx = Number(b.dataset.idx);
+        const nextExtra = (followConfig.extraTasks || []).filter((_, i) => i !== idx);
+        followConfig = { ...followConfig, extraTasks: nextExtra };
+        localStorage.setItem(FOLLOW_LINKS_KEY, JSON.stringify(followConfig));
+        await setDoc(doc(db, "appConfig", "followTasks"), { extraTasks: nextExtra, updatedAt: serverTimestamp() }, { merge: true }).catch(() => {});
+        renderFollowTasks(); renderAdminExtraFollowList();
+      }));
     }
     function syncFollowAdminInputs() {
       const fb = document.getElementById("adminFbFollowUrl"), tt = document.getElementById("adminTtFollowUrl"), yt = document.getElementById("adminYtFollowUrl"), pts = document.getElementById("adminFollowPtsInput");
       if (fb) fb.value = followConfig.fbUrl || ""; if (tt) tt.value = followConfig.ttUrl || ""; if (yt) yt.value = followConfig.ytUrl || ""; if (pts) pts.value = String(followConfig.pts || 500);
+      renderAdminExtraFollowList();
     }
     function subscribeFollowConfig() {
       if (unsubFollowConfig) unsubFollowConfig();
@@ -668,24 +809,35 @@
       renderFollowTasks(); syncFollowAdminInputs();
       unsubFollowConfig = onSnapshot(doc(db, "appConfig", "followTasks"), (snap) => { if (snap.exists()) { followConfig = { ...DEFAULT_FOLLOW_CONFIG, ...snap.data() }; localStorage.setItem(FOLLOW_LINKS_KEY, JSON.stringify(followConfig)); renderFollowTasks(); syncFollowAdminInputs(); } }, () => renderFollowTasks());
     }
+    function subscribeEconomyConfig() {
+      if (unsubAppEconomy) unsubAppEconomy();
+      unsubAppEconomy = onSnapshot(doc(db, "appConfig", "economy"), (snap) => {
+        giftEconomyMode = snap.exists() && snap.data().giftMode === "mirror_boost" ? "mirror_boost" : "standard";
+        const badge = document.getElementById("giftModeBadge"), sel = document.getElementById("adminGiftModeSelect");
+        if (badge) badge.textContent = giftEconomyMode === "mirror_boost" ? "Boost/Mirror" : "Standard";
+        if (sel) sel.value = giftEconomyMode;
+      }, () => {});
+    }
+
     function renderMyFollowSubmissions() {
       const box = document.getElementById("myFollowSubmissionsList"), cnt = document.getElementById("myFollowSubCount"); if (!box) return;
       const rows = [...myFollowSubmissions].sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
       if (cnt) cnt.textContent = String(rows.length);
-      box.innerHTML = rows.length ? rows.map((r) => { const st = statusBadge(r.status); return `<div class="chat-item"><div class="row"><div><strong>${esc(r.platformName || r.platformId)}</strong> • +${Number(r.points || 500).toLocaleString()} pts<div class="muted">${esc(r.dayKey || "")}${r.rejectReason ? ` • কারণ: ${esc(r.rejectReason)}` : ""}</div></div><span class="tag" style="background:${st.bg};color:${st.color};">${esc(st.text)}</span></div></div>`; }).join("") : `<div class="muted">কোনো সাবমিশন নেই।</div>`;
+      box.innerHTML = rows.length ? rows.map((r) => { const st = statusBadge(r.status); return `<div class="chat-item"><div class="row"><div><strong>${esc(r.platformName || r.platformId)}</strong> • +${Number(r.coins || 500).toLocaleString()} Coins<div class="muted">${esc(r.dayKey || "")}${r.rejectReason ? ` • কারণ: ${esc(r.rejectReason)}` : ""}</div></div><span class="tag" style="background:${st.bg};color:${st.color};">${esc(st.text)}</span></div></div>`; }).join("") : `<div class="muted">কোনো সাবমিশন নেই।</div>`;
     }
 
     function loadLocalSocialLinks() { try { return JSON.parse(localStorage.getItem(SOCIAL_DRAMA_KEY) || "[]"); } catch (_) { return []; } }
     function saveLocalSocialLinks(rows) { localStorage.setItem(SOCIAL_DRAMA_KEY, JSON.stringify(rows)); }
     function renderSocialDramaLinks() {
+      renderCycleGates();
       const box = document.getElementById("socialDramaLinksList"), rows = socialDramaLinks.length ? socialDramaLinks : loadLocalSocialLinks(), dayKey = getDhakaDayKey(), dayClaims = dramaAutoClaims[dayKey] || {};
       if (box) {
-        box.innerHTML = rows.map((item) => { const pts = Number(item.points || 500), did = `drama_${item.id || encodeURIComponent(item.title || "d")}`, done = Boolean(dayClaims[did]); return `<div class="drama-card"><div><div style="font-size:11px;color:#94a3b8;">${esc(item.platform || "")} • +${pts.toLocaleString()} pts (Auto)</div><div style="font-weight:800;font-size:14px;">${esc(item.title || "")}</div><div class="muted" style="color:${done ? "#86efac" : "#cbd5e1"};">${done ? "✅ আজকের পয়েন্ট যোগ হয়েছে" : "Watch চাপলে অ্যাড/টাইমার শেষে অটো পয়েন্ট"}</div></div><button type="button" class="social-open-btn drama-watch-btn" data-did="${esc(did)}" data-title="${esc(item.title || "Drama")}" data-pts="${pts}" data-url="${esc(item.url || "")}" style="background:${done ? "#16a34a" : (PLATFORM_COLORS[item.platform] || "#7c3aed")};" ${done ? "disabled" : ""}>${done ? "✓ Done" : "▶ Watch"}</button></div>`; }).join("");
-        box.querySelectorAll(".drama-watch-btn").forEach((b) => (b.onclick = () => { if (!currentUser) return setMsg("আগে লগইন করুন।"); openDramaAdModal({ dramaKey: b.dataset.did, title: b.dataset.title, pts: Number(b.dataset.pts || 500), url: b.dataset.url }); }));
+        box.innerHTML = rows.map((item) => { const coins = Number(item.coins ?? item.points ?? 500), did = `drama_${item.id || encodeURIComponent(item.title || "d")}`, done = Boolean(dayClaims[did]); return `<div class="drama-card"><div><div style="font-size:11px;color:#94a3b8;">${esc(item.platform || "")} • +${coins.toLocaleString()} Coins • 3x Ads</div><div style="font-weight:800;font-size:14px;">${esc(item.title || "")}</div><div class="muted" style="color:${done ? "#86efac" : "#cbd5e1"};">${done ? "✅ আজকেরটা সম্পন্ন (২৪ ঘণ্টায় ১ বার)" : "Watch চাপলে মাঝখানে ৩ বার অ্যাড আসবে"}</div></div><button type="button" class="social-open-btn drama-watch-btn" data-did="${esc(did)}" data-title="${esc(item.title || "Drama")}" data-coins="${coins}" data-url="${esc(item.url || "")}" style="background:${done ? "#16a34a" : (PLATFORM_COLORS[item.platform] || "#7c3aed")};" ${done ? "disabled" : ""}>${done ? "✓ Done 24h" : "▶ Watch"}</button></div>`; }).join("");
+        box.querySelectorAll(".drama-watch-btn").forEach((b) => (b.onclick = () => { if (!currentUser) return setMsg("আগে লগইন করুন।"); openDramaAdModal({ dramaKey: b.dataset.did, title: b.dataset.title, coins: Number(b.dataset.coins || 500), url: b.dataset.url }); }));
       }
       const admBox = document.getElementById("adminSocialLinksList");
       if (admBox) {
-        admBox.innerHTML = rows.map((item) => `<div class="seat-board"><div class="row"><div><strong>${esc(item.platform)}</strong> • ${esc(item.title)} (+${Number(item.points || 500)} pts)</div><button type="button" class="btn btn-danger del-soc-link" data-id="${esc(item.id || "")}">মুছুন</button></div></div>`).join("");
+        admBox.innerHTML = rows.map((item) => `<div class="seat-board"><div class="row"><div><strong>${esc(item.platform)}</strong> • ${esc(item.title)} (+${Number(item.coins ?? item.points ?? 500)} Coins)</div><button type="button" class="btn btn-danger del-soc-link" data-id="${esc(item.id || "")}">মুছুন</button></div></div>`).join("");
         admBox.querySelectorAll(".del-soc-link").forEach((b) => (b.onclick = async () => { const id = b.dataset.id; if (id && !id.startsWith("local_")) await deleteDoc(doc(db, "socialDramaLinks", id)).catch(() => {}); const next = loadLocalSocialLinks().filter((x) => x.id !== id); saveLocalSocialLinks(next); socialDramaLinks = socialDramaLinks.filter((x) => x.id !== id); renderSocialDramaLinks(); }));
       }
     }
@@ -726,7 +878,14 @@
     document.getElementById("adminFilterAllBtn").onclick = () => { adminFinanceFilter = "all"; startAdminFinanceListeners(); };
     document.getElementById("toggleTickerAdminBtn").onclick = () => { tickerEnabled = !tickerEnabled; renderLiveFinanceTicker(); setMsg(`Ticker ${tickerEnabled ? "ON" : "OFF"}`); };
 
-    // Admin Direct Coin Transfer
+    document.getElementById("saveGiftModeBtn").onclick = async () => {
+      if (!isAdminAccount() || !adminUnlockedSession) return;
+      const mode = document.getElementById("adminGiftModeSelect").value === "mirror_boost" ? "mirror_boost" : "standard";
+      await setDoc(doc(db, "appConfig", "economy"), { giftMode: mode, updatedAt: serverTimestamp() }, { merge: true });
+      giftEconomyMode = mode;
+      setMsg(`Gift Economy Mode সেভ হয়েছে: ${mode}`);
+    };
+
     document.getElementById("adminTransferCoinsBtn").onclick = async () => {
       if (!isAdminAccount() || !adminUnlockedSession) return setMsg("Admin অনুমতি নেই।");
       const rawTarget = document.getElementById("adminTransferTargetInput").value.trim();
@@ -740,7 +899,7 @@
           const snap = await tx.get(uRef);
           if (!snap.exists()) throw new Error("এই ID/UID-এর ইউজার পাওয়া যায়নি।");
           const d = snap.data() || {}, nextCoins = Number(d.coins ?? 0) + amount;
-          tx.set(uRef, { coins: nextCoins, vipExp: Number(d.vipExp ?? 0) + amount }, { merge: true });
+          tx.set(uRef, { coins: nextCoins, vipExp: Number(d.vipExp ?? 0) + amount, taskCyclePassDay: getDhakaDayKey() }, { merge: true });
           tx.set(doc(collection(db, "coinLedger")), { uid: targetUid, type: "admin_transfer", wallet: "coins", delta: amount, balanceAfter: nextCoins, note: `${note} (by ${labelOfUid(currentUser.uid)})`, createdAt: serverTimestamp() });
         });
         document.getElementById("adminTransferCoinsInput").value = "";
@@ -751,12 +910,31 @@
 
     document.getElementById("saveFollowLinksBtn").onclick = async () => {
       if (!isAdminAccount() || !adminUnlockedSession) return;
-      const fbUrl = document.getElementById("adminFbFollowUrl").value.trim(), ttUrl = document.getElementById("adminTtFollowUrl").value.trim(), ytUrl = document.getElementById("adminYtFollowUrl").value.trim(), pts = Math.max(10, Number(document.getElementById("adminFollowPtsInput").value || 500));
-      if (!isSafeUrl(fbUrl) || !isSafeUrl(ttUrl) || !isSafeUrl(ytUrl)) return setMsg("তিনটি সঠিক https:// লিংক দিন।");
-      followConfig = { fbUrl, ttUrl, ytUrl, pts };
+      const fbUrl = normalizeUrl(document.getElementById("adminFbFollowUrl").value);
+      const ttUrl = normalizeUrl(document.getElementById("adminTtFollowUrl").value);
+      const ytUrl = normalizeUrl(document.getElementById("adminYtFollowUrl").value);
+      const pts = Math.max(10, Number(document.getElementById("adminFollowPtsInput").value || 500));
+      if (!isSafeUrl(fbUrl) || !isSafeUrl(ttUrl) || !isSafeUrl(ytUrl)) return setMsg("FB, TikTok, YouTube-এর সঠিক লিংক দিন।");
+      followConfig = { ...followConfig, fbUrl, ttUrl, ytUrl, pts };
       localStorage.setItem(FOLLOW_LINKS_KEY, JSON.stringify(followConfig));
-      await setDoc(doc(db, "appConfig", "followTasks"), { ...followConfig, updatedAt: serverTimestamp() }, { merge: true }).catch(() => {});
-      renderFollowTasks(); setMsg("Follow লিংক সেভ হয়েছে!"); openView("tasksView");
+      await setDoc(doc(db, "appConfig", "followTasks"), { fbUrl, ttUrl, ytUrl, pts, extraTasks: followConfig.extraTasks || [], updatedAt: serverTimestamp() }, { merge: true }).catch(() => {});
+      renderFollowTasks(); syncFollowAdminInputs(); setMsg("Follow লিংক সেভ হয়েছে!"); openView("tasksView");
+    };
+
+    document.getElementById("addExtraFollowTaskBtn").onclick = async () => {
+      if (!isAdminAccount() || !adminUnlockedSession) return;
+      const title = document.getElementById("adminExtraFollowTitle").value.trim();
+      const url = normalizeUrl(document.getElementById("adminExtraFollowUrl").value);
+      const coins = Math.max(10, Number(document.getElementById("adminExtraFollowPts").value || 500));
+      if (!title || !isSafeUrl(url)) return setMsg("কাজের নাম ও সঠিক লিংক দিন।");
+      const nextExtra = [...(followConfig.extraTasks || []), { id: `extra_${Date.now()}`, title, url, coins }];
+      followConfig = { ...followConfig, extraTasks: nextExtra };
+      localStorage.setItem(FOLLOW_LINKS_KEY, JSON.stringify(followConfig));
+      await setDoc(doc(db, "appConfig", "followTasks"), { extraTasks: nextExtra, updatedAt: serverTimestamp() }, { merge: true }).catch(() => {});
+      document.getElementById("adminExtraFollowTitle").value = "";
+      document.getElementById("adminExtraFollowUrl").value = "";
+      renderFollowTasks(); renderAdminExtraFollowList();
+      setMsg("নতুন Follow কাজ যোগ হয়েছে!");
     };
 
     function startAdminFollowListeners() {
@@ -764,7 +942,7 @@
       unsubAdminFollowSubs = onSnapshot(query(collection(db, "followTaskSubmissions"), where("status", "==", "pending"), limit(30)), (snap) => {
         const rows = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
         const box = document.getElementById("adminFollowSubmissionsList");
-        box.innerHTML = rows.length ? rows.map((r) => `<div class="seat-board"><div class="row" style="align-items:flex-start;"><div class="row" style="gap:10px;align-items:flex-start;">${r.screenshot ? `<img class="admin-ss-img" src="${esc(r.screenshot)}" alt="Screenshot" />` : ""}<div><strong>${esc(r.platformName || r.platformId)}</strong> • ${esc(r.displayName || nameOfUid(r.uid))} (ID ${esc(r.shortId || labelOfUid(r.uid))})<div class="muted">+${Number(r.points || 500).toLocaleString()} pts • ${esc(r.dayKey || "")}</div></div></div><div class="row" style="gap:6px;"><button type="button" class="btn btn-primary adm-flw-approve" data-id="${esc(r.id)}">Approve +${Number(r.points || 500).toLocaleString()}</button><button type="button" class="btn btn-danger adm-flw-reject" data-id="${esc(r.id)}">Reject</button></div></div></div>`).join("") : `<div class="muted">কোনো Pending স্ক্রিনশট নেই।</div>`;
+        box.innerHTML = rows.length ? rows.map((r) => { const coins = Number(r.coins ?? r.points ?? 500); return `<div class="seat-board"><div class="row" style="align-items:flex-start;"><div class="row" style="gap:10px;align-items:flex-start;">${r.screenshot ? `<img class="admin-ss-img" src="${esc(r.screenshot)}" alt="Screenshot" onclick="openLightbox(this.src)" />` : ""}<div><strong>${esc(r.platformName || r.platformId)}</strong> • ${esc(r.displayName || nameOfUid(r.uid))} (ID ${esc(r.shortId || labelOfUid(r.uid))})<div class="muted">+${coins.toLocaleString()} Coins • ${esc(r.dayKey || "")}</div></div></div><div class="row" style="gap:6px;"><button type="button" class="btn btn-primary adm-flw-approve" data-id="${esc(r.id)}">Approve +${coins.toLocaleString()}</button><button type="button" class="btn btn-danger adm-flw-reject" data-id="${esc(r.id)}">Reject</button></div></div></div>`; }).join("") : `<div class="muted">কোনো Pending স্ক্রিনশট নেই।</div>`;
         box.querySelectorAll(".adm-flw-approve").forEach((b) => (b.onclick = () => decideFollowSubmission(b.dataset.id, "approved")));
         box.querySelectorAll(".adm-flw-reject").forEach((b) => (b.onclick = () => decideFollowSubmission(b.dataset.id, "rejected")));
       }, (e) => setMsg(`Review error: ${e.message}`));
@@ -772,16 +950,16 @@
     async function decideFollowSubmission(subId, nextStatus) {
       if (!isAdminAccount() || !adminUnlockedSession) return setMsg("Admin অনুমতি নেই।");
       const subRef = doc(db, "followTaskSubmissions", subId), rejectReason = nextStatus === "rejected" ? (window.prompt("Reject করার কারণ (ঐচ্ছিক):", "Screenshot clear নয়") || "Rejected by Admin") : "";
-      try { await runTransaction(db, async (tx) => { const sSnap = await tx.get(subRef); if (!sSnap.exists()) throw new Error("সাবমিশন পাওয়া যায়নি।"); const sData = sSnap.data(); if ((sData.status || "pending") !== "pending") throw new Error("ইতিমধ্যে প্রসেস করা হয়েছে।"); const uRef = doc(db, "users", sData.uid), uSnap = await tx.get(uRef), uData = uSnap.exists() ? uSnap.data() : {}, pts = Number(sData.points || 500); if (nextStatus === "approved") { const nextPts = Number(uData.hostPoints ?? 0) + pts; tx.set(uRef, { hostPoints: nextPts }, { merge: true }); tx.set(doc(collection(db, "coinLedger")), { uid: sData.uid, type: "task_approved", wallet: "hostPoints", delta: pts, balanceAfter: nextPts, note: `${sData.platformName || sData.platformId} (${sData.dayKey || ""})`, createdAt: serverTimestamp() }); } tx.set(subRef, { status: nextStatus, rejectReason, reviewedBy: currentUser.uid, reviewedAt: serverTimestamp() }, { merge: true }); }); setMsg(nextStatus === "approved" ? "Approve হয়েছে ও পয়েন্ট যোগ হয়েছে!" : "Reject হয়েছে।"); } catch (e) { setMsg(`Decision error: ${e.message}`); }
+      try { await runTransaction(db, async (tx) => { const sSnap = await tx.get(subRef); if (!sSnap.exists()) throw new Error("সাবমিশন পাওয়া যায়নি।"); const sData = sSnap.data(); if ((sData.status || "pending") !== "pending") throw new Error("ইতিমধ্যে প্রসেস করা হয়েছে।"); const uRef = doc(db, "users", sData.uid), uSnap = await tx.get(uRef), uData = uSnap.exists() ? uSnap.data() : {}, coins = Number(sData.coins ?? sData.points ?? 500); if (nextStatus === "approved") { const nextCoins = Number(uData.coins ?? 0) + coins; tx.set(uRef, { coins: nextCoins, vipExp: Number(uData.vipExp ?? 0) + coins }, { merge: true }); tx.set(doc(collection(db, "coinLedger")), { uid: sData.uid, type: "task_approved", wallet: "coins", delta: coins, balanceAfter: nextCoins, note: `${sData.platformName || sData.platformId} (${sData.dayKey || ""})`, createdAt: serverTimestamp() }); } tx.set(subRef, { status: nextStatus, rejectReason, reviewedBy: currentUser.uid, reviewedAt: serverTimestamp() }, { merge: true }); }); setMsg(nextStatus === "approved" ? "Approve হয়েছে ও মেইন ব্যালেন্সে কয়েন যোগ হয়েছে!" : "Reject হয়েছে।"); } catch (e) { setMsg(`Decision error: ${e.message}`); }
     }
 
     document.getElementById("saveSocialDramaLinkBtn").onclick = async () => {
       if (!isAdminAccount() || !adminUnlockedSession) return;
-      const title = document.getElementById("adminSocialLinkTitle").value.trim(), platform = document.getElementById("adminSocialLinkPlatform").value, url = document.getElementById("adminSocialLinkUrl").value.trim(), points = Math.max(10, Number(document.getElementById("adminDramaPointsInput").value || 500));
-      if (!title || !isSafeUrl(url)) return setMsg("সঠিক নাম ও https:// লিংক দিন।");
-      try { const ref = await addDoc(collection(db, "socialDramaLinks"), { title, platform, url, points, createdAt: serverTimestamp() }); const localRows = loadLocalSocialLinks(); localRows.unshift({ id: ref.id, title, platform, url, points }); saveLocalSocialLinks(localRows); }
-      catch (_) { const localRows = loadLocalSocialLinks(); localRows.unshift({ id: `local_${Date.now()}`, title, platform, url, points }); saveLocalSocialLinks(localRows); socialDramaLinks = localRows; renderSocialDramaLinks(); }
-      document.getElementById("adminSocialLinkTitle").value = ""; document.getElementById("adminSocialLinkUrl").value = ""; setMsg("ড্রামা লিংক যোগ হয়েছে।"); openView("dramaView");
+      const title = document.getElementById("adminSocialLinkTitle").value.trim(), platform = document.getElementById("adminSocialLinkPlatform").value, url = normalizeUrl(document.getElementById("adminSocialLinkUrl").value), coins = Math.max(10, Number(document.getElementById("adminDramaPointsInput").value || 500));
+      if (!title || !isSafeUrl(url)) return setMsg("সঠিক নাম ও লিংক দিন।");
+      try { const ref = await addDoc(collection(db, "socialDramaLinks"), { title, platform, url, coins, createdAt: serverTimestamp() }); const localRows = loadLocalSocialLinks(); localRows.unshift({ id: ref.id, title, platform, url, coins }); saveLocalSocialLinks(localRows); }
+      catch (_) { const localRows = loadLocalSocialLinks(); localRows.unshift({ id: `local_${Date.now()}`, title, platform, url, coins }); saveLocalSocialLinks(localRows); socialDramaLinks = localRows; renderSocialDramaLinks(); }
+      document.getElementById("adminSocialLinkTitle").value = ""; document.getElementById("adminSocialLinkUrl").value = ""; setMsg("নতুন নাটক/ভিডিও লিংক যোগ হয়েছে।"); openView("dramaView");
     };
 
     function startAdminFinanceListeners() {
@@ -796,234 +974,4 @@
       }, (e) => setMsg(`Admin deposit error: ${e.message}`));
 
       const wQ = adminFinanceFilter === "pending" ? query(collection(db, "withdrawRequests"), where("status", "==", "pending"), limit(30)) : query(collection(db, "withdrawRequests"), limit(30));
-      unsubAdminWithdraws = onSnapshot(wQ, (snap) => {
-        const rows = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
-        const box = document.getElementById("adminWithdrawList");
-        box.innerHTML = rows.length ? rows.map((w) => { const st = w.status || "pending", isPending = st === "pending", badge = statusBadge(st); return `<div class="seat-board"><div class="row"><div><strong>${esc(w.holderName || "-")}</strong> (${esc(nameOfUid(w.uid))}) • ${Number(w.points || 0).toLocaleString()} pts<div class="muted">${esc(w.method || "")} • Acc: <strong>${esc(w.account || "-")}</strong> • <span class="tag" style="background:${badge.bg};color:${badge.color};">${esc(badge.text)}</span></div></div><div class="row" style="gap:6px;"><button type="button" class="btn btn-primary adm-wd-approve" data-id="${esc(w.id)}" ${isPending ? "" : "disabled"}>Approve</button><button type="button" class="btn btn-danger adm-wd-reject" data-id="${esc(w.id)}" ${isPending ? "" : "disabled"}>Reject</button></div></div></div>`; }).join("") : `<div class="muted">কোনো Withdraw রিকোয়েস্ট নেই।</div>`;
-        box.querySelectorAll(".adm-wd-approve").forEach((b) => (b.onclick = () => decideWithdraw(b.dataset.id, "approved")));
-        box.querySelectorAll(".adm-wd-reject").forEach((b) => (b.onclick = () => decideWithdraw(b.dataset.id, "rejected")));
-      }, (e) => setMsg(`Admin withdraw error: ${e.message}`));
-    }
-    async function decideRecharge(reqId, nextStatus) {
-      if (!isAdminAccount() || !adminUnlockedSession) return setMsg("Admin অনুমতি নেই।");
-      const reqRef = doc(db, "rechargeRequests", reqId), rejectReason = nextStatus === "rejected" ? (window.prompt("Reject করার কারণ (ঐচ্ছিক):", "TrxID / Payment mismatch") || "Rejected by Admin") : "";
-      try { await runTransaction(db, async (tx) => { const rSnap = await tx.get(reqRef); if (!rSnap.exists()) throw new Error("Deposit রিকোয়েস্ট পাওয়া যায়নি।"); const rData = rSnap.data(); if ((rData.status || "pending") !== "pending") throw new Error("ইতিমধ্যে প্রসেস করা হয়েছে।"); const uRef = doc(db, "users", rData.uid), uSnap = await tx.get(uRef), uData = uSnap.exists() ? uSnap.data() : {}, addCoins = Number(rData.coins || 0); if (nextStatus === "approved") { const nextCoins = Number(uData.coins ?? 0) + addCoins; tx.set(uRef, { coins: nextCoins, vipExp: Number(uData.vipExp ?? 0) + addCoins }, { merge: true }); tx.set(doc(collection(db, "coinLedger")), { uid: rData.uid, type: "recharge_approved", wallet: "coins", delta: addCoins, balanceAfter: nextCoins, note: `TrxID: ${rData.trxId || ""}`, createdAt: serverTimestamp() }); } tx.set(reqRef, { status: nextStatus, rejectReason, reviewedBy: currentUser.uid, reviewedAt: serverTimestamp() }, { merge: true }); }); setMsg(nextStatus === "rejected" ? "Deposit Reject সফল হয়েছে!" : "Deposit Approve সফল হয়েছে!"); } catch (e) { setMsg(`Deposit error: ${e.message}`); }
-    }
-    async function decideWithdraw(reqId, nextStatus) {
-      if (!isAdminAccount() || !adminUnlockedSession) return setMsg("Admin অনুমতি নেই।");
-      const reqRef = doc(db, "withdrawRequests", reqId), rejectReason = nextStatus === "rejected" ? (window.prompt("Reject করার কারণ (ঐচ্ছিক):", "Account verification failed") || "Rejected by Admin") : "";
-      try { await runTransaction(db, async (tx) => { const wSnap = await tx.get(reqRef); if (!wSnap.exists()) throw new Error("Withdraw রিকোয়েস্ট পাওয়া যায়নি।"); const wData = wSnap.data(); if ((wData.status || "pending") !== "pending") throw new Error("ইতিমধ্যে প্রসেস করা হয়েছে।"); const uRef = doc(db, "users", wData.uid), uSnap = await tx.get(uRef), uData = uSnap.exists() ? uSnap.data() : {}, pts = Number(wData.points || 0); if (nextStatus === "rejected") { const refundedPts = Number(uData.hostPoints ?? 0) + pts; tx.set(uRef, { hostPoints: refundedPts }, { merge: true }); tx.set(doc(collection(db, "coinLedger")), { uid: wData.uid, type: "withdraw_refund", wallet: "hostPoints", delta: pts, balanceAfter: refundedPts, note: `Rejected ${wData.account || ""} (${rejectReason})`, createdAt: serverTimestamp() }); } tx.set(reqRef, { status: nextStatus, rejectReason, reviewedBy: currentUser.uid, reviewedAt: serverTimestamp() }, { merge: true }); }); setMsg(nextStatus === "rejected" ? "Withdraw Reject সফল হয়েছে ও পয়েন্ট ফেরত গেছে!" : "Withdraw Approve সফল হয়েছে!"); } catch (e) { setMsg(`Withdraw error: ${e.message}`); }
-    }
-
-    async function ensureUserShortId(uid) {
-      const userRef = doc(db, "users", uid), counterRef = doc(db, "counters", "userId");
-      return await runTransaction(db, async (tx) => { const uSnap = await tx.get(userRef), uData = uSnap.exists() ? uSnap.data() : {}; if (uData.shortId) return String(uData.shortId); const cSnap = await tx.get(counterRef), lastId = cSnap.exists() ? Number(cSnap.data().lastId || 46456) : 46456, nextId = String(lastId + 1); tx.set(counterRef, { lastId: Number(nextId) }, { merge: true }); tx.set(userRef, { shortId: nextId }, { merge: true }); return nextId; });
-    }
-
-    function openView(viewId) {
-      document.querySelectorAll(".view").forEach((v) => v.classList.remove("active")); document.getElementById(viewId)?.classList.add("active");
-      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.open === viewId));
-      if (viewId === "tasksView") { renderFollowTasks(); renderReferTask(); refreshTasksUI(); }
-      if (viewId === "dramaView") renderSocialDramaLinks();
-    }
-    document.querySelectorAll("[data-open]").forEach((b) => (b.onclick = () => openView(b.dataset.open)));
-
-    function isTaskReqMet(taskId) {
-      if (taskId === "host_bonus_24h") return seatsState[0] === currentUser?.uid;
-      if (taskId === "voice_warmup_24h") return seatsState.includes(currentUser?.uid);
-      if (taskId === "social_share_24h") return followingSet.size >= 1;
-      if (taskId === "gift_boost_24h") return userSentGiftCount >= 1;
-      if (taskId === "chat_streak_24h") return userChatCount >= 1;
-      if (taskId === "vip_loyalty_24h") return userVipExp >= 50;
-      return true;
-    }
-    function isTaskUnlockedByOrder(taskId, dayClaims) { const idx = TASK_ORDER.indexOf(taskId); return idx <= 0 ? true : Boolean(dayClaims[TASK_ORDER[idx - 1]]); }
-    function refreshTasksUI() {
-      const dayKey = getDhakaDayKey(), now = Date.now(); document.getElementById("dailyDayBadge").textContent = `Day: ${dayKey}`;
-      const dayClaims = dailyTaskClaims[dayKey] || {}, dayWork = dailyTaskWork[dayKey] || {};
-      document.querySelectorAll("[data-task-row]").forEach((row) => {
-        const taskId = row.dataset.taskRow, goBtn = row.querySelector(".task-go-btn"), claimBtn = row.querySelector(".task-claim-btn"), statusEl = row.querySelector(".task-status");
-        if (dayClaims[taskId]) { goBtn.disabled = true; goBtn.textContent = "Done"; claimBtn.disabled = true; claimBtn.textContent = "Tomorrow"; statusEl.textContent = "আজকেরটা নেওয়া হয়েছে • আগামীকাল আবার আসবে"; return; }
-        if (!isTaskUnlockedByOrder(taskId, dayClaims)) { goBtn.disabled = true; goBtn.textContent = "Locked"; claimBtn.disabled = true; claimBtn.textContent = "🔒 Claim"; statusEl.textContent = "🔒 আগের টাস্ক শেষ করলে চালু হবে"; return; }
-        const wStart = Number(dayWork[taskId] || 0);
-        if (!wStart) { goBtn.disabled = false; goBtn.textContent = "Go"; claimBtn.disabled = true; claimBtn.textContent = "🔒 Claim"; statusEl.textContent = "🔒 Locked (আগে Go চাপুন)"; return; }
-        const rem = TASK_WORK_DURATION_MS - (now - wStart);
-        if (rem > 0) { goBtn.disabled = true; goBtn.textContent = formatHMS(rem); claimBtn.disabled = true; claimBtn.textContent = "🔒 Claim"; statusEl.textContent = `⏳ চলছে • বাকি ${formatHMS(rem)}`; return; }
-        const ok = isTaskReqMet(taskId); goBtn.disabled = false; goBtn.textContent = "Go"; claimBtn.disabled = !ok; claimBtn.textContent = ok ? "Claim Now" : "🔒 শর্ত বাকি"; statusEl.textContent = ok ? "✅ Ready to Claim" : "🔒 শর্ত পূর্ণ করুন";
-      });
-    }
-    document.querySelectorAll("[data-go-task]").forEach((btn) => (btn.onclick = async () => {
-      if (!currentUser) return setMsg("আগে লগইন করুন।");
-      const taskId = btn.dataset.goTask, dayKey = getDhakaDayKey(), dayClaims = dailyTaskClaims[dayKey] || {};
-      if (dayClaims[taskId] || !isTaskUnlockedByOrder(taskId, dayClaims)) return setMsg("আগে আগের টাস্কটি সম্পন্ন করুন।");
-      const nextWork = { ...dailyTaskWork, [dayKey]: { ...(dailyTaskWork[dayKey] || {}), [taskId]: Date.now() } }; dailyTaskWork = nextWork;
-      await setDoc(doc(db, "users", currentUser.uid), { dailyTaskWork: nextWork }, { merge: true }).catch(() => {}); refreshTasksUI(); setMsg("টাস্ক শুরু হয়েছে!");
-    }));
-    document.querySelectorAll("[data-task]").forEach((btn) => (btn.onclick = async () => {
-      if (!currentUser) return setMsg("আগে লগইন করুন।");
-      const taskId = btn.dataset.task, wallet = btn.dataset.wallet, amount = Number(btn.dataset.amount), dayKey = getDhakaDayKey(), uRef = doc(db, "users", currentUser.uid);
-      try { await runTransaction(db, async (tx) => { const d = (await tx.get(uRef)).data() || {}, claims = d.dailyTaskClaims || {}, dayClaims = claims[dayKey] || {}, work = d.dailyTaskWork || {}, now = Date.now(); if (dayClaims[taskId] || !isTaskUnlockedByOrder(taskId, dayClaims)) throw new Error("আগে আগের টাস্কটি সম্পন্ন করুন।"); const wStart = Number(work[dayKey]?.[taskId] || 0); if (!wStart || now - wStart < TASK_WORK_DURATION_MS) throw new Error("১ ঘণ্টা পূর্ণ হয়নি।"); if (!isTaskReqMet(taskId)) throw new Error("এই টাস্কের শর্ত পূর্ণ হয়নি।"); const nextBal = Number(d[wallet] ?? 0) + amount, nextExp = Number(d.vipExp ?? 0) + (wallet === "coins" ? amount : 0); const nextClaims = { ...claims, [dayKey]: { ...dayClaims, [taskId]: now } }; const nextWorkDay = { ...(work[dayKey] || {}) }; delete nextWorkDay[taskId]; tx.set(uRef, { [wallet]: nextBal, vipExp: nextExp, dailyTaskClaims: nextClaims, dailyTaskWork: { ...work, [dayKey]: nextWorkDay } }, { merge: true }); tx.set(doc(collection(db, "coinLedger")), { uid: currentUser.uid, type: "daily_task", wallet, delta: amount, balanceAfter: nextBal, note: `${taskId} (${dayKey})`, createdAt: serverTimestamp() }); }); setMsg(`Claimed +${amount}`); } catch (e) { setMsg(e.message); }
-    }));
-    setInterval(() => { refreshTasksUI(); renderLiveFinanceTicker(); }, 1000);
-
-    function normalizeBdPhone(raw) { const d = String(raw || "").replace(/\D/g, ""); if (d.startsWith("880") && d.length === 13) return d; if (d.startsWith("01") && d.length === 11) return "88" + d; return ""; }
-    async function sha256Hex(text) { const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(text))); return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join(""); }
-    function writeLedgerTx(tx, uid, entry) { tx.set(doc(collection(db, "coinLedger")), { uid, type: entry.type, wallet: entry.wallet || "coins", delta: Number(entry.delta || 0), balanceAfter: Number(entry.balanceAfter ?? 0), note: entry.note || "", createdAt: serverTimestamp() }); }
-    let authMode = "login";
-    function setAuthMode(mode) { authMode = mode; document.getElementById("authModalTitle").textContent = mode === "login" ? "Phone Login" : "Phone Register"; document.getElementById("authSubmitBtn").textContent = mode === "login" ? "Login" : "Register & Continue"; document.getElementById("tabLoginBtn").classList.toggle("active", mode === "login"); document.getElementById("tabRegisterBtn").classList.toggle("active", mode === "register"); document.getElementById("registerExtraFields").style.display = mode === "register" ? "block" : "none"; }
-    document.getElementById("tabLoginBtn").onclick = () => setAuthMode("login"); document.getElementById("tabRegisterBtn").onclick = () => setAuthMode("register");
-    document.getElementById("authSubmitBtn").onclick = async () => {
-      const phone13 = normalizeBdPhone(document.getElementById("authPhoneInput").value), pass = document.getElementById("authPassInput").value, wPass = document.getElementById("authWithdrawPassInput").value, displayName = document.getElementById("authDisplayNameInput").value.trim(), msg = document.getElementById("authModalMsg");
-      if (!phone13 || pass.length < 6) return (msg.textContent = "সঠিক নম্বর ও ৬+ অক্ষরের পাসওয়ার্ড দিন।");
-      const email = `${phone13}@phone.friendparty.local`; msg.textContent = "Connecting...";
-      try { if (authMode === "register") { if (wPass.length < 4 || wPass === pass) throw new Error("আলাদা Withdraw Password দিন।"); const cred = await createUserWithEmailAndPassword(auth, email, pass); await setDoc(doc(db, "users", cred.user.uid), { phone: phone13, displayName: displayName || `User ${phone13.slice(-4)}`, coins: 0, hostPoints: 0, vipExp: 0, faceVerified: false, welcomeBonusClaimed: false, withdrawPassHash: await sha256Hex(wPass), dailyTaskClaims: {}, dailyTaskWork: {}, followTaskState: {}, dramaAutoClaims: {}, createdAt: serverTimestamp() }, { merge: true }); await ensureUserShortId(cred.user.uid); } else { await signInWithEmailAndPassword(auth, email, pass); } document.getElementById("authGateModal").classList.remove("open"); } catch (e) { msg.textContent = e.message; }
-    };
-    document.getElementById("logoutBtn").onclick = () => { adminUnlockedSession = false; clearAutoToasts(); signOut(auth); };
-
-    document.getElementById("editDisplayNameBtn").onclick = async () => {
-      if (!currentUser) return;
-      const nextName = (window.prompt("বোর্ডে দেখানোর জন্য আপনার নাম লিখুন:", myDisplayName || "") || "").trim();
-      if (!nextName) return;
-      myDisplayName = nextName.slice(0, 24);
-      uidToName[currentUser.uid] = myDisplayName;
-      await setDoc(doc(db, "users", currentUser.uid), { displayName: myDisplayName }, { merge: true });
-      renderSeats();
-      setMsg(`নাম আপডেট হয়েছে: ${myDisplayName}`);
-    };
-
-    let faceStream = null, capturedFaceDataUrl = null;
-    const faceGateModal = document.getElementById("faceGateModal"), faceVideo = document.getElementById("faceVideo"), faceCanvas = document.getElementById("faceCanvas"), facePreviewImg = document.getElementById("facePreviewImg");
-    function stopFaceCamera() { if (faceStream) { faceStream.getTracks().forEach((t) => t.stop()); faceStream = null; } }
-    function openFaceGate() { capturedFaceDataUrl = null; facePreviewImg.style.display = "none"; faceVideo.style.display = "block"; document.getElementById("retakeFaceBtn").style.display = "none"; document.getElementById("captureFaceBtn").disabled = true; document.getElementById("confirmFaceVerifyBtn").disabled = true; faceGateModal.classList.add("open"); }
-    function closeFaceGate() { stopFaceCamera(); faceGateModal.classList.remove("open"); }
-    document.getElementById("startFaceCamBtn").onclick = async () => { stopFaceCamera(); try { faceStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false }); faceVideo.srcObject = faceStream; document.getElementById("captureFaceBtn").disabled = false; document.getElementById("faceStatusMsg").textContent = "Camera ready."; } catch (e) { document.getElementById("faceStatusMsg").textContent = e.message; } };
-    document.getElementById("captureFaceBtn").onclick = () => { faceCanvas.width = 320; faceCanvas.height = 240; faceCanvas.getContext("2d").drawImage(faceVideo, 0, 0, 320, 240); capturedFaceDataUrl = faceCanvas.toDataURL("image/jpeg", 0.65); facePreviewImg.src = capturedFaceDataUrl; facePreviewImg.style.display = "block"; faceVideo.style.display = "none"; document.getElementById("retakeFaceBtn").style.display = "inline-block"; document.getElementById("confirmFaceVerifyBtn").disabled = false; stopFaceCamera(); };
-    document.getElementById("retakeFaceBtn").onclick = () => document.getElementById("startFaceCamBtn").click();
-    document.getElementById("confirmFaceVerifyBtn").onclick = async () => { if (!currentUser || !capturedFaceDataUrl) return; const uRef = doc(db, "users", currentUser.uid); await runTransaction(db, async (tx) => { const d = (await tx.get(uRef)).data() || {}, nextCoins = d.welcomeBonusClaimed ? Number(d.coins ?? 0) : Number(d.coins ?? 0) + WELCOME_VERIFY_COINS; tx.set(uRef, { faceVerified: true, faceSnapshot: capturedFaceDataUrl, welcomeBonusClaimed: true, coins: nextCoins }, { merge: true }); if (!d.welcomeBonusClaimed) writeLedgerTx(tx, currentUser.uid, { type: "bonus", wallet: "coins", delta: WELCOME_VERIFY_COINS, balanceAfter: nextCoins, note: "Face verify bonus" }); }); isFaceVerified = true; closeFaceGate(); };
-
-    const vipInspect = document.getElementById("vipLevelInspect"); vipInspect.innerHTML = VIP_TIERS.map((t) => `<option value="${t.minExp}">VIP ${t.level} — ${t.minExp.toLocaleString()} EXP</option>`).join("");
-    function renderVipUI(exp) { let cur = VIP_TIERS[0], next = null; for (const t of VIP_TIERS) { if (exp >= t.minExp) cur = t; else { next = t; break; } } const pct = next ? Math.min(100, Math.max(0, Math.round(((exp - cur.minExp) / Math.max(1, next.minExp - cur.minExp)) * 100))) : 100; document.getElementById("vipLevelTitle").textContent = `VIP ${cur.level} / 50`; document.getElementById("vipPerkText").textContent = cur.perk; document.getElementById("vipExpText").textContent = `EXP: ${exp.toLocaleString()}`; document.getElementById("vipNextText").textContent = next ? `VIP ${next.level}: ${next.minExp.toLocaleString()}` : "MAX VIP 50"; document.getElementById("vipProgressBar").style.width = `${pct}%`; document.getElementById("meVipTag").textContent = `VIP${cur.level}`; }
-    document.getElementById("avatarFileInput").addEventListener("change", async (e) => { const file = e.target.files?.[0]; if (!file || !currentUser) return; const reader = new FileReader(); reader.onload = () => { const img = new Image(); img.onload = async () => { const c = document.createElement("canvas"); c.width = 200; c.height = 200; c.getContext("2d").drawImage(img, 0, 0, 200, 200); const dataUrl = c.toDataURL("image/jpeg", 0.72); myPhotoURL = dataUrl; await setDoc(doc(db, "users", currentUser.uid), { photoURL: dataUrl }, { merge: true }); const seatIdx = seatsState.indexOf(currentUser.uid); if (seatIdx >= 0) await updateSeatMeta(seatIdx, { photoURL: dataUrl }).catch(() => {}); }; img.src = reader.result; }; reader.readAsDataURL(file); });
-
-    window.closeSeatActionSheet = function () { seatActionIndex = null; document.getElementById("seatActionBackdrop")?.classList.remove("open"); };
-    function isRoomHost() { return Boolean(currentUser && seatsState[0] === currentUser.uid); }
-    function canUseHostSeat() { if (!currentUser) return false; if (roomOwnerUid) return currentUser.uid === roomOwnerUid; return !seatsState[0] || seatsState[0] === currentUser.uid; }
-    function bindSeatPress(el, seatIndex) { const startPress = (e) => { if (e.type === "mousedown" && e.button !== 0) return; longPressTriggered = false; clearTimeout(longPressTimer); longPressTimer = setTimeout(() => { longPressTriggered = true; openSeatActionSheet(seatIndex); }, 450); }; const cancelPress = () => clearTimeout(longPressTimer); el.addEventListener("touchstart", startPress, { passive: true }); el.addEventListener("touchmove", cancelPress, { passive: true }); el.addEventListener("touchend", (e) => { cancelPress(); if (longPressTriggered) { e.preventDefault(); e.stopPropagation(); } }); el.addEventListener("mousedown", startPress); el.addEventListener("mouseleave", cancelPress); el.addEventListener("mouseup", (e) => { cancelPress(); if (longPressTriggered) e.stopPropagation(); }); el.addEventListener("contextmenu", (e) => { e.preventDefault(); openSeatActionSheet(seatIndex); }); }
-    async function updateSeatMeta(seatIndex, patch) { if (!currentUser) return; const ref = doc(db, "rooms", activeRoomId); await runTransaction(db, async (tx) => { const d = (await tx.get(ref)).data() || {}, seats = Array.isArray(d.seats) ? [...d.seats] : Array(21).fill(null), meta = { ...(d.seatMeta || {}) }; if (seats[seatIndex] !== currentUser.uid && d.seats?.[0] !== currentUser.uid && !(!seats[seatIndex] && seatIndex === 0)) throw new Error("অনুমতি নেই।"); meta[String(seatIndex)] = { ...(meta[String(seatIndex)] || {}), ...patch }; tx.set(ref, { seatMeta: meta, updatedAt: serverTimestamp() }, { merge: true }); }); }
-    function scheduleEmojiAutoClear(seatIndex) { clearTimeout(emojiClearTimers[seatIndex]); emojiClearTimers[seatIndex] = setTimeout(() => { updateSeatMeta(seatIndex, { emoji: null }).catch(() => {}); }, 6000); }
-    async function micDownSeat(seatIndex) { if (!currentUser) return; const ref = doc(db, "rooms", activeRoomId); await runTransaction(db, async (tx) => { const d = (await tx.get(ref)).data() || {}, seats = [...(d.seats || Array(21).fill(null))], meta = { ...(d.seatMeta || {}) }; if (seats[seatIndex] !== currentUser.uid) throw new Error("শুধু নিজের সিট।"); seats[seatIndex] = null; delete meta[String(seatIndex)]; tx.set(ref, { seats, seatMeta: meta, updatedAt: serverTimestamp() }, { merge: true }); }); clearAutoToasts(); setMsg(`Seat ${seatIndex + 1} থেকে Mic Down হয়েছে।`); }
-    async function hostKickMic(seatIndex) { if (!currentUser || seatIndex === 0) return; const ref = doc(db, "rooms", activeRoomId); await runTransaction(db, async (tx) => { const d = (await tx.get(ref)).data() || {}, seats = [...(d.seats || Array(21).fill(null))], meta = { ...(d.seatMeta || {}) }; if (seats[0] !== currentUser.uid) throw new Error("শুধু Host Mic Kick করতে পারবে।"); seats[seatIndex] = null; delete meta[String(seatIndex)]; tx.set(ref, { seats, seatMeta: meta, updatedAt: serverTimestamp() }, { merge: true }); }); setMsg(`Host Seat ${seatIndex + 1} থেকে Mic Kick করেছে।`); }
-    function openSeatActionSheet(seatIndex) {
-      seatActionIndex = seatIndex; const occupantUid = seatsState[seatIndex], meta = seatMeta[String(seatIndex)] || {}, isMine = Boolean(currentUser && occupantUid === currentUser.uid), hostMode = isRoomHost(), isMuted = Boolean(meta.muted);
-      document.getElementById("seatSheetTitle").textContent = seatIndex === 0 ? "Host Seat" : `Seat ${seatIndex + 1}`;
-      document.getElementById("seatSheetSub").textContent = occupantUid ? `${nameOfUid(occupantUid)} (ID ${labelOfUid(occupantUid)}) • ${isMuted ? "🔇 Muted" : "🎙️ Active"}` : "Empty Seat";
-      const emojiGrid = document.getElementById("seatEmojiGrid"); emojiGrid.innerHTML = SEAT_ACTION_EMOJIS.map((emo) => `<button type="button" class="seat-emoji-pick" data-emo="${emo}">${emo}</button>`).join("");
-      emojiGrid.querySelectorAll(".seat-emoji-pick").forEach((b) => (b.onclick = async () => { await updateSeatMeta(seatIndex, { emoji: b.dataset.emo }); spawnFlyingGift(b.dataset.emo, `Seat ${seatIndex + 1}`, 1); scheduleEmojiAutoClear(seatIndex); closeSeatActionSheet(); }));
-      const actions = [];
-      if (occupantUid && occupantUid !== currentUser?.uid) actions.push({ label: "🎁 Gift Target", cls: "btn-primary", fn: () => { selectedReceiverUid = occupantUid; document.getElementById("giftTargetLabel").textContent = `Target: ${nameOfUid(occupantUid)}`; closeSeatActionSheet(); giftBackdrop.classList.add("open"); renderGiftCatalog(); } });
-      if (isMine || hostMode) actions.push({ label: isMuted ? "🔊 Unmute" : "🔇 Mute", cls: "btn-soft", fn: async () => { await updateSeatMeta(seatIndex, { muted: !isMuted }); closeSeatActionSheet(); } });
-      if (isMine) actions.push({ label: "⬇️ Mic Down", cls: "btn-accent", fn: async () => { await micDownSeat(seatIndex); closeSeatActionSheet(); } });
-      if (hostMode && seatIndex !== 0 && occupantUid) actions.push({ label: "👢 Mic Kick", cls: "btn-danger", fn: async () => { await hostKickMic(seatIndex); closeSeatActionSheet(); } });
-      if (!occupantUid && (seatIndex !== 0 || canUseHostSeat())) actions.push({ label: "🎙️ Take Seat", cls: "btn-primary", fn: async () => { closeSeatActionSheet(); await toggleSeat(seatIndex); } });
-      const actionBox = document.getElementById("seatActionButtons"); actionBox.innerHTML = actions.map((a, idx) => `<button type="button" class="btn ${a.cls}" data-act="${idx}">${a.label}</button>`).join("");
-      actionBox.querySelectorAll("[data-act]").forEach((btn) => (btn.onclick = actions[Number(btn.dataset.act)].fn));
-      document.getElementById("seatActionBackdrop").classList.add("open");
-    }
-
-    function normalizeRoomId(input) { const c = String(input || "").trim(); if (!c || c === "main-room") return "main-room"; if (c === "vip-party-room") return "vip-party-room"; if (c.startsWith("room_")) return c; if (shortIdToUid[c]) return `room_${shortIdToUid[c]}`; return `room_${c}`; }
-    async function ensureRoomDoc(roomId, ownerUid = null) { const ref = doc(db, "rooms", roomId); if (!(await getDoc(ref)).exists()) await setDoc(ref, { title: ownerUid ? `Personal Room ${labelOfUid(ownerUid)}` : "Party Room", theme: ownerUid ? "Personal Room" : "Party Room", ownerUid, seats: Array(21).fill(null), seatMeta: {}, updatedAt: serverTimestamp() }, { merge: true }); }
-    function subscribeActiveRoom(roomId) {
-      activeRoomId = normalizeRoomId(roomId); seatGiftTotals = {}; seenGiftEventIds = new Set();
-      [unsubRoomDoc, unsubRoomMsgs, unsubRoomViewers, unsubRoomGifts].forEach((u) => u && u());
-      const isPersonal = activeRoomId.startsWith("room_"), ownerUid = isPersonal ? activeRoomId.slice(5) : null;
-      ensureRoomDoc(activeRoomId, ownerUid).catch(() => {});
-      const stage = document.getElementById("partyStageBox"); stage.classList.toggle("personal-stage", isPersonal);
-      document.getElementById("roomModeTag").textContent = isPersonal ? "PERSONAL" : "PARTY"; document.getElementById("roomThemeBadge").textContent = isPersonal ? "Personal Room" : "Party Room";
-      document.getElementById("activeRoomOwnerText").textContent = isPersonal ? `Private Room • ID ${labelOfUid(ownerUid)}` : (activeRoomId === "vip-party-room" ? "VIP Business Party Lobby" : "Public Business Party Lobby");
-      document.getElementById("activeRoomLabel").textContent = `Active Room: ${isPersonal ? `Personal (ID ${labelOfUid(ownerUid)})` : activeRoomId}`;
-      unsubRoomDoc = onSnapshot(doc(db, "rooms", activeRoomId), (s) => { const d = s.exists() ? s.data() : {}; roomOwnerUid = d.ownerUid || ownerUid || null; const rawSeats = Array.isArray(d.seats) ? d.seats : []; seatsState = Array.from({ length: 21 }, (_, idx) => rawSeats[idx] || null); seatMeta = d.seatMeta || {}; renderSeats(); }, () => renderSeats());
-      unsubRoomMsgs = onSnapshot(query(collection(db, "roomMessages"), where("roomId", "==", activeRoomId), limit(40)), (snap) => { const seatedSet = new Set(seatsState.filter(Boolean)); const allDocs = snap.docs.map((d) => d.data()).sort((a, b) => (a.createdAt?.toMillis?.() || 0) - (b.createdAt?.toMillis?.() || 0)); userChatCount = currentUser ? allDocs.filter((m) => m.uid === currentUser.uid).length : 0; const activeSeatDocs = allDocs.filter((m) => seatedSet.has(m.uid)); const mini = document.getElementById("miniChatFeed"), box = document.getElementById("roomChatBox"); mini.innerHTML = activeSeatDocs.slice(-5).map((m) => `<div style="color:#f8fafc;"><strong>${esc(nameOfUid(m.uid))}:</strong> ${esc(m.text)}</div>`).join(""); box.innerHTML = activeSeatDocs.length ? activeSeatDocs.map((m) => `<div class="chat-item"><div class="chat-meta"><strong>${esc(nameOfUid(m.uid))} (ID ${esc(labelOfUid(m.uid))})</strong></div><div>${esc(m.text)}</div></div>`).join("") : `<div class="muted">সিটে থাকা মেম্বারদের মেসেজ এখানে দেখা যাবে।</div>`; box.scrollTop = box.scrollHeight; }, () => {});
-      unsubRoomGifts = onSnapshot(query(collection(db, "giftEvents"), where("roomId", "==", activeRoomId), limit(30)), (snap) => { const seatedSet = new Set(seatsState.filter(Boolean)), totals = {}; const rows = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0)); rows.forEach((ev) => { const cost = Number(ev.totalCost || 0); if (Array.isArray(ev.receiverUids)) ev.receiverUids.forEach((uid) => { if (seatedSet.has(uid)) totals[uid] = (totals[uid] || 0) + cost; }); if (!seenGiftEventIds.has(ev.id)) { seenGiftEventIds.add(ev.id); if (ev.createdAt && seatedSet.has(ev.senderUid)) spawnFlyingGift(ev.ico || "🎁", `${ev.senderLabel || "User"} x${Number(ev.qty || 1)}`, Number(ev.qty || 1)); } }); seatGiftTotals = totals; renderSeats(); const activeRows = rows.filter((ev) => seatedSet.has(ev.senderUid) && Array.isArray(ev.receiverUids) && ev.receiverUids.some((uid) => seatedSet.has(uid))); giftLiveBanner.innerHTML = activeRows.length ? activeRows.slice(0, 5).map((ev) => `<div>🎁 <strong>${esc(ev.senderLabel || "User")}</strong> → <strong>${esc(ev.targetsLabel || "Room")}</strong>: ${esc(ev.ico || "🪙")} ${esc(ev.giftName || "Gift")} <strong>x${Number(ev.qty || 1)}</strong></div>`).join("") : `<span>🎁 লাইভ চলাকালীন গিফট এখানে দেখাবে।</span>`; }, () => {});
-      if (currentUser) { setDoc(doc(db, "rooms", activeRoomId, "viewers", currentUser.uid), { uid: currentUser.uid, lastSeenMs: Date.now() }, { merge: true }).catch(() => {}); viewerHeartbeatTimer && clearInterval(viewerHeartbeatTimer); viewerHeartbeatTimer = setInterval(() => setDoc(doc(db, "rooms", activeRoomId, "viewers", currentUser.uid), { uid: currentUser.uid, lastSeenMs: Date.now() }, { merge: true }).catch(() => {}), 25000); }
-      unsubRoomViewers = onSnapshot(collection(db, "rooms", activeRoomId, "viewers"), (snap) => { const now = Date.now(), active = snap.docs.map((d) => d.data()).filter((x) => now - Number(x.lastSeenMs || 0) <= VIEWER_ACTIVE_WINDOW_MS); document.getElementById("liveViewerCount").textContent = String(active.length); document.getElementById("liveViewerListBox").innerHTML = active.map((v) => `<div class="viewer-chip"><span>${esc(nameOfUid(v.uid))} (ID ${esc(labelOfUid(v.uid))})</span><span>Live</span></div>`).join(""); }, () => {});
-    }
-    document.getElementById("liveViewerBtn").onclick = () => document.getElementById("liveViewerListBox").classList.toggle("open");
-    document.getElementById("joinMainRoomBtn").onclick = () => subscribeActiveRoom("main-room"); document.getElementById("joinVipPartyBtn").onclick = () => subscribeActiveRoom("vip-party-room");
-    document.getElementById("joinMyRoomBtn").onclick = () => currentUser && subscribeActiveRoom(`room_${currentUser.uid}`); document.getElementById("joinTargetRoomBtn").onclick = () => subscribeActiveRoom(document.getElementById("targetRoomInput").value);
-
-    async function toggleSeat(seatIndex) { if (!currentUser) return; if (!isFaceVerified) return openFaceGate(); const ref = doc(db, "rooms", activeRoomId); await runTransaction(db, async (tx) => { const docSnap = await tx.get(ref), d = docSnap.exists() ? docSnap.data() : {}, raw = Array.isArray(d.seats) ? d.seats : [], seats = Array.from({ length: 21 }, (_, idx) => raw[idx] || null), meta = { ...(d.seatMeta || {}) }, owner = d.ownerUid || (activeRoomId.startsWith("room_") ? activeRoomId.slice(5) : null); if (seatIndex === 0 && owner && owner !== currentUser.uid) { selectedReceiverUid = seats[0] || owner; document.getElementById("giftTargetLabel").textContent = `Target: ${nameOfUid(selectedReceiverUid)}`; return; } if (seats[seatIndex] === currentUser.uid) { seats[seatIndex] = null; delete meta[String(seatIndex)]; } else if (!seats[seatIndex]) { for (let i = 0; i < seats.length; i++) { if (seats[i] === currentUser.uid) { seats[i] = null; delete meta[String(i)]; } } seats[seatIndex] = currentUser.uid; meta[String(seatIndex)] = { ...(meta[String(seatIndex)] || {}), photoURL: myPhotoURL || uidToPhoto[currentUser.uid] || "" }; } else { selectedReceiverUid = seats[seatIndex]; document.getElementById("giftTargetLabel").textContent = `Target: ${nameOfUid(selectedReceiverUid)}`; return; } tx.set(ref, { seats, seatMeta: meta, ownerUid: owner || (seatIndex === 0 ? currentUser.uid : null), updatedAt: serverTimestamp() }, { merge: true }); }); }
-    function renderSeatContent(btn, uid, meta, fallbackIcon) { if (meta?.emoji) { btn.textContent = meta.emoji; return; } const photo = meta?.photoURL || uidToPhoto[uid] || (uid === currentUser?.uid ? myPhotoURL : ""); if (uid && photo && (isSafeUrl(photo) || photo.startsWith("data:image/"))) btn.innerHTML = `<img src="${esc(photo)}" alt="Avatar" />`; else btn.textContent = uid ? "🎙️" : fallbackIcon; }
-    function renderSeats() {
-      const hostBtn = document.getElementById("hostSeatBtn"), grid = document.getElementById("seatsGrid"); grid.innerHTML = ""; let busy = 0; const hostUid = seatsState[0]; if (hostUid) busy++;
-      hostBtn.className = `seat-btn host ${hostUid ? "occupied" : ""} ${currentUser && hostUid === currentUser.uid ? "mine" : ""} ${seatMeta["0"]?.muted ? "muted-mic" : ""}`;
-      renderSeatContent(hostBtn, hostUid, seatMeta["0"], "🛋️"); hostBtn.onclick = () => { if (!longPressTriggered) toggleSeat(0).catch((e) => setMsg(e.message)); }; bindSeatPress(hostBtn, 0);
-      document.getElementById("hostSeatLabel").textContent = hostUid ? `Host • ${nameOfUid(hostUid)}` : "Host Seat"; document.getElementById("hostGiftSub").textContent = `🎁 ${Number(seatGiftTotals[hostUid] || 0).toLocaleString()}`;
-      for (let i = 1; i < 21; i++) { const uid = seatsState[i]; if (uid) busy++; const cell = document.createElement("div"); cell.className = "seat-cell"; const btn = document.createElement("div"); btn.className = `seat-btn ${uid ? "occupied" : ""} ${currentUser && uid === currentUser.uid ? "mine" : ""} ${seatMeta[String(i)]?.muted ? "muted-mic" : ""}`; renderSeatContent(btn, uid, seatMeta[String(i)], "🛋️"); btn.onclick = () => { if (!longPressTriggered) toggleSeat(i).catch((e) => setMsg(e.message)); }; bindSeatPress(btn, i); const lbl = document.createElement("div"); lbl.className = "seat-label"; lbl.textContent = uid ? `S${i + 1} • ${nameOfUid(uid)}` : `S${i + 1}`; const gSub = document.createElement("div"); gSub.className = "seat-gift-sub"; gSub.textContent = `🎁 ${Number(seatGiftTotals[uid] || 0).toLocaleString()}`; cell.append(btn, lbl, gSub); grid.append(cell); }
-      document.getElementById("occupiedBadge").textContent = `${busy} / 21 Seats`;
-      const entries = seatsState.map((uid, idx) => uid ? { idx, uid } : null).filter(Boolean), listEl = document.getElementById("seatUsersList");
-      listEl.innerHTML = entries.length ? entries.map((e) => `<div class="seat-board"><div class="row"><span style="font-size:12px;"><strong>${e.idx === 0 ? "Host Seat" : `S${e.idx + 1}`}</strong>: ${esc(nameOfUid(e.uid))} (ID ${esc(labelOfUid(e.uid))}) • 🎁 ${Number(seatGiftTotals[e.uid] || 0).toLocaleString()}</span>${currentUser && e.uid !== currentUser.uid ? `<button type="button" class="btn btn-soft toggle-follow-btn" data-uid="${esc(e.uid)}">${followingSet.has(e.uid) ? "Following" : "Follow"}</button>` : ""}</div></div>`).join("") : `<span class="muted">No user on seats.</span>`;
-      listEl.querySelectorAll(".toggle-follow-btn").forEach((b) => (b.onclick = () => setDoc(doc(db, "users", currentUser.uid, "following", b.dataset.uid), { active: !followingSet.has(b.dataset.uid), updatedAt: serverTimestamp() }, { merge: true })));
-    }
-    document.getElementById("leaveSeatBtn").onclick = async () => { if (currentUser) { const idx = seatsState.indexOf(currentUser.uid); if (idx >= 0) await micDownSeat(idx); } };
-    document.getElementById("clearSeatsBtn").onclick = async () => { if (currentUser && seatsState[0] === currentUser.uid) { await setDoc(doc(db, "rooms", activeRoomId), { seats: Array(21).fill(null), seatMeta: {} }, { merge: true }); clearAutoToasts(); } };
-    document.getElementById("stageChatForm").onsubmit = async (e) => { e.preventDefault(); if (!currentUser) return setMsg("আগে লগইন করুন।"); if (!seatsState.includes(currentUser.uid)) return setMsg("মেসেজ করতে আগে সিটে বসুন।"); const inp = document.getElementById("stageChatInput"), text = inp.value.trim(); if (!text) return; inp.value = ""; await addDoc(collection(db, "roomMessages"), { roomId: activeRoomId, uid: currentUser.uid, shortId: myShortId || "", displayName: myDisplayName || "", text, createdAt: serverTimestamp() }); showAutoToast(`${nameOfUid(currentUser.uid)}: ${text}`, 5500); };
-    window.addEventListener("beforeunload", () => { clearAutoToasts(); if (currentUser && activeRoomId) setDoc(doc(db, "rooms", activeRoomId, "viewers", currentUser.uid), { uid: currentUser.uid, lastSeenMs: 0 }, { merge: true }).catch(() => {}); });
-
-    document.querySelectorAll(".pack-btn").forEach((b) => (b.onclick = () => { document.querySelectorAll(".pack-btn").forEach((x) => x.classList.remove("active")); b.classList.add("active"); selectedPack = { coins: Number(b.dataset.coins), bdt: Number(b.dataset.bdt) }; }));
-    document.getElementById("submitRechargeBtn").onclick = async () => { if (!currentUser) return; const senderName = document.getElementById("rechargeSenderName").value.trim(), trxId = document.getElementById("rechargeTrxId").value.trim(); if (!senderName || !trxId) return setMsg("নাম ও TrxID দিন।"); await addDoc(collection(db, "rechargeRequests"), { uid: currentUser.uid, senderName, method: document.getElementById("rechargeMethod").value, coins: selectedPack.coins, bdt: selectedPack.bdt, trxId, status: "pending", createdAt: serverTimestamp() }); document.getElementById("rechargeSenderName").value = ""; document.getElementById("rechargeTrxId").value = ""; setMsg("Recharge submitted."); };
-    document.getElementById("submitWithdrawBtn").onclick = async () => { if (!currentUser || approvedRechargeCount < 1) return setMsg("উত্তোলনের শর্ত পূরণ হয়নি।"); const holderName = document.getElementById("withdrawHolderName").value.trim(), pts = Number(document.getElementById("withdrawPoints").value || 0), acc = document.getElementById("withdrawAccount").value.trim(), wPass = document.getElementById("withdrawPassInput").value; if (!holderName || pts < MIN_WITHDRAW_PTS || !acc || (await sha256Hex(wPass)) !== withdrawPassHashSaved) return setMsg("তথ্য/পাসওয়ার্ড যাচাই করুন।"); const uRef = doc(db, "users", currentUser.uid); await runTransaction(db, async (tx) => { const cur = Number((await tx.get(uRef)).data()?.hostPoints ?? 0); if (cur < pts) throw new Error("Insufficient points."); tx.set(uRef, { hostPoints: cur - pts }, { merge: true }); writeLedgerTx(tx, currentUser.uid, { type: "withdraw", wallet: "hostPoints", delta: -pts, balanceAfter: cur - pts, note: `${holderName} • ${acc}` }); }); await addDoc(collection(db, "withdrawRequests"), { uid: currentUser.uid, holderName, method: document.getElementById("withdrawMethod").value, account: acc, points: pts, status: "pending", createdAt: serverTimestamp() }); document.getElementById("withdrawHolderName").value = ""; setMsg("Withdraw requested."); };
-
-    const giftBackdrop = document.getElementById("giftSheetBackdrop"), multMenu = document.getElementById("multMenu");
-    document.getElementById("openGiftTopBtn").onclick = () => { giftBackdrop.classList.add("open"); renderGiftCatalog(); };
-    document.getElementById("closeGiftSheetBtn").onclick = () => { multMenu.classList.remove("open"); giftBackdrop.classList.remove("open"); };
-    giftBackdrop.onclick = () => { multMenu.classList.remove("open"); giftBackdrop.classList.remove("open"); };
-    document.getElementById("giftAllToggleBtn").onclick = () => { giftToAllSeated = !giftToAllSeated; document.getElementById("giftAllToggleBtn").classList.toggle("active", giftToAllSeated); renderGiftCatalog(); };
-    document.querySelectorAll(".gift-tab").forEach((t) => (t.onclick = () => { document.querySelectorAll(".gift-tab").forEach((x) => x.classList.remove("active")); t.classList.add("active"); activeGiftCat = t.dataset.cat; renderGiftCatalog(); }));
-    multMenu.querySelectorAll("button").forEach((b) => (b.onclick = () => { selectedGiftMult = Number(b.dataset.m); multMenu.classList.remove("open"); renderGiftCatalog(); }));
-    function resolveSeatReceivers() { const seatedOthers = Array.from(new Set(seatsState.filter((u) => u && currentUser && u !== currentUser.uid))); if (giftToAllSeated) return seatedOthers; if (selectedReceiverUid && seatsState.includes(selectedReceiverUid) && selectedReceiverUid !== currentUser?.uid) return [selectedReceiverUid]; if (seatsState[0] && seatsState[0] !== currentUser?.uid) return [seatsState[0]]; return seatedOthers.length ? [seatedOthers[0]] : []; }
-    function renderGiftCatalog() {
-      document.getElementById("giftSheetCoins").textContent = `${currentCoins.toLocaleString()} ▸`;
-      const list = GIFT_ITEMS.filter((g) => g.cat === activeGiftCat), active = list.find((g) => g.id === selectedGiftId) || list[0]; if (active) selectedGiftId = active.id;
-      const receivers = resolveSeatReceivers();
-      document.getElementById("giftTargetLabel").textContent = giftToAllSeated ? `Target: All (${receivers.length})` : (receivers[0] ? `Target: ${nameOfUid(receivers[0])}` : "Target: সিটে কেউ নেই");
-      document.getElementById("giftSheetTotal").textContent = `Total: ${(active.cost * selectedGiftMult * Math.max(1, receivers.length)).toLocaleString()} coins`;
-      document.getElementById("giftCatalogGrid").innerHTML = list.map((g) => `<div class="gift-tile ${g.id === active.id ? "selected" : ""}" data-id="${g.id}">${g.id === active.id ? `<span class="mult-badge" id="openMultMenuBtn">x${selectedGiftMult}</span>` : ""}<span class="ico">${g.ico}</span><div class="name">${esc(g.name)}</div><div class="cost">🪙 ${g.cost}</div>${g.id === active.id ? `<button type="button" class="gift-send-btn" id="sheetSendGiftBtn">Send</button>` : ""}</div>`).join("");
-      document.querySelectorAll(".gift-tile").forEach((t) => (t.onclick = () => { selectedGiftId = t.dataset.id; renderGiftCatalog(); }));
-      const mBtn = document.getElementById("openMultMenuBtn"); if (mBtn) mBtn.onclick = (e) => { e.stopPropagation(); const r = mBtn.getBoundingClientRect(); multMenu.style.top = `${Math.max(12, r.top - 140)}px`; multMenu.style.left = `${Math.min(window.innerWidth - 110, r.left)}px`; multMenu.classList.add("open"); };
-      const sBtn = document.getElementById("sheetSendGiftBtn"); if (sBtn) sBtn.onclick = async (e) => { e.stopPropagation(); if (!currentUser) return setMsg("আগে লগইন করুন।"); const activeReceivers = resolveSeatReceivers(); if (!activeReceivers.length) return setMsg("সিটে থাকা অন্য কোনো ইউজারকে সিলেক্ট করুন।"); const perR = active.cost * selectedGiftMult, total = perR * activeReceivers.length, senderLabel = `${nameOfUid(currentUser.uid)}`, targetsLabel = activeReceivers.map((u) => nameOfUid(u)).join(", "); try { await runTransaction(db, async (tx) => { const sRef = doc(db, "users", currentUser.uid), sSnap = await tx.get(sRef), rSnaps = await Promise.all(activeReceivers.map((uid) => tx.get(doc(db, "users", uid)))); const sData = sSnap.data() || {}, coins = Number(sData.coins ?? 0); if (coins < total) throw new Error("Insufficient coins."); const nextCoins = coins - total; tx.set(sRef, { coins: nextCoins, vipExp: Number(sData.vipExp ?? 0) + total }, { merge: true }); writeLedgerTx(tx, currentUser.uid, { type: "gift_sent", wallet: "coins", delta: -total, balanceAfter: nextCoins, note: `${senderLabel} → ${targetsLabel}: ${active.name} x${selectedGiftMult}` }); activeReceivers.forEach((uid, idx) => { const rSnap = rSnaps[idx]; if (rSnap && rSnap.exists()) { const rRef = doc(db, "users", uid), nextPts = Number(rSnap.data().hostPoints ?? 0) + perR; tx.set(rRef, { hostPoints: nextPts }, { merge: true }); writeLedgerTx(tx, uid, { type: "gift_recv", wallet: "hostPoints", delta: perR, balanceAfter: nextPts, note: `From ${senderLabel}` }); } }); tx.set(doc(collection(db, "giftEvents")), { roomId: activeRoomId, senderUid: currentUser.uid, receiverUids: activeReceivers, senderLabel, targetsLabel, giftName: active.name, ico: active.ico, qty: selectedGiftMult * activeReceivers.length, totalCost: total, createdAt: serverTimestamp() }); }); spawnFlyingGift(active.ico, `${senderLabel} → x${selectedGiftMult * activeReceivers.length}`, selectedGiftMult); setMsg(`Sent ${active.name} x${selectedGiftMult} → ${targetsLabel}`); renderGiftCatalog(); } catch (err) { setMsg(err.message); } };
-    }
-
-    renderSeats(); subscribeFollowConfig(); subscribeSocialLinks(); renderFollowTasks(); renderReferTask(); refreshTasksUI();
-
-    onSnapshot(collection(db, "users"), (snap) => { const nextMap = {}, revMap = {}, nameMap = {}, photoMap = {}; snap.docs.forEach((d) => { const data = d.data() || {}; if (data.shortId) { nextMap[d.id] = String(data.shortId); revMap[String(data.shortId)] = d.id; } if (data.displayName) nameMap[d.id] = String(data.displayName); if (data.photoURL) photoMap[d.id] = String(data.photoURL); }); uidToShortId = nextMap; shortIdToUid = revMap; uidToName = nameMap; uidToPhoto = photoMap; renderSeats(); }, () => {});
-
-    onAuthStateChanged(auth, async (user) => {
-      [unsubUser, unsubFollowing, unsubLedger, unsubMyDeposits, unsubMyWithdraws, unsubMyFollowSubs, unsubAdminRecharges, unsubAdminWithdraws, unsubAdminFollowSubs].forEach((u) => u && u());
-      currentUser = user;
-      if (!user) { refreshAdminPanelVisibility(); return document.getElementById("authGateModal").classList.add("open"); }
-      document.getElementById("authGateModal").classList.remove("open");
-      myShortId = await ensureUserShortId(user.uid).catch(() => "");
-      document.getElementById("myUidLabel").textContent = `ID: ${myShortId || user.uid.slice(0, 6)}`;
-      refreshAdminPanelVisibility(); subscribeActiveRoom("main-room"); subscribeFollowConfig(); subscribeSocialLinks(); renderFollowTasks(); renderReferTask(); refreshTasksUI();
-      unsubUser = onSnapshot(doc(db, "users", user.uid), (s) => {
-        const d = s.exists() ? s.data() : {}; currentCoins = Number(d.coins ?? 0); myShortId = d.shortId ? String(d.shortId) : myShortId; myDisplayName = d.displayName ? String(d.displayName) : `User ${myShortId || user.uid.slice(0, 4)}`;
-        uidToName[user.uid] = myDisplayName;
-        dailyTaskClaims = d.dailyTaskClaims || {}; dailyTaskWork = d.dailyTaskWork || {}; followTaskState = d.followTaskState || {}; dramaAutoClaims = d.dramaAutoClaims || {};
-        refreshAdminPanelVisibility();
-        document.getElementById("myDisplayNameLabel").textContent = `Name: ${myDisplayName}`;
-        document.getElementById("myPhoneLabel").textContent = `Phone: ${d.phone || "-"}`; document.getElementById("myUidLabel").textContent = `ID: ${myShortId || user.uid.slice(0, 6)}`;
-        document.getElementById("coinsVal").textContent = currentCoins.toLocaleString(); document.getElementById("hostPointsVal").textContent = Number(d.hostPoints ?? 0).toLocaleString();
-        withdrawPassHashSaved = d.withdrawPassHash || ""; userVipExp = Number(d.vipExp ?? 0); isFaceVerified = Boolean(d.faceVerified);
-        if (d.photoURL) { myPhotoURL = d.photoURL; uidToPhoto[user.uid] = d.photoURL; const img = document.getElementById("myAvatarImg"); img.src = d.photoURL; img.style.display = "block"; document.getElementById("myAvatarFallback").style.display = "none"; renderSeats(); }
-        renderVipUI(userVipExp); renderFollowTasks(); renderReferTask(); renderSocialDramaLinks(); refreshTasksUI();
-        if (!isFaceVerified) openFaceGate(); else closeFaceGate();
-      });
-      unsubMyFollowSubs = onSnapshot(query(collection(db, "followTaskSubmissions"), where("uid", "==", user.uid), limit(30)), (snap) => { myFollowSubmissions = snap.docs.map((d) => ({ id: d.id, ...d.data() })); renderFollowTasks(); renderReferTask(); renderMyFollowSubmissions(); }, () => {});
-      unsubMyDeposits = onSnapshot(query(collection(db, "rechargeRequests"), where("uid", "==", user.uid), limit(30)), (snap) => { const docs = snap.docs.map((d) => d.data()); approvedRechargeCount = docs.filter((d) => d.status === "approved").length; renderMyDepositHistory(docs); }, () => {});
-      unsubMyWithdraws = onSnapshot(query(collection(db, "withdrawRequests"), where("uid", "==", user.uid), limit(30)), (snap) => { renderMyWithdrawHistory(snap.docs.map((d) => d.data())); }, () => {});
-      unsubFollowing = onSnapshot(collection(db, "users", user.uid, "following"), (snap) => { followingSet = new Set(snap.docs.filter((d) => d.data().active).map((d) => d.id)); document.getElementById("followingCountBadge").textContent = String(followingSet.size); document.getElementById("followingList").innerHTML = Array.from(followingSet).map((uid) => `<div class="seat-board">${esc(nameOfUid(uid))} (ID ${esc(labelOfUid(uid))})</div>`).join(""); renderSeats(); refreshTasksUI(); }, () => {});
-      unsubLedger = onSnapshot(query(collection(db, "coinLedger"), where("uid", "==", user.uid), limit(30)), (snap) => { let tin = 0, tout = 0, gifts = 0; const rows = snap.docs.map((d) => d.data()).sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0)); document.getElementById("coinLedgerList").innerHTML = rows.map((x) => { const delta = Number(x.delta || 0); if (x.type === "gift_sent") gifts++; if (delta >= 0) tin += delta; else tout += Math.abs(delta); return `<div class="chat-item"><div class="chat-meta"><strong>${esc(x.type)}</strong><span>${delta >= 0 ? "+" : ""}${delta.toLocaleString()}</span></div><div class="muted">${esc(x.note || "")}</div></div>`; }).join(""); userSentGiftCount = gifts; document.getElementById("ledgerCountBadge").textContent = String(rows.length); document.getElementById("ledgerTotalIn").textContent = tin.toLocaleString(); document.getElementById("ledgerTotalOut").textContent = tout.toLocaleString(); }, () => {});
-    });
-  </script>
-</body>
-</html>
+      unsubAdminWithdraws = onSnapshot
